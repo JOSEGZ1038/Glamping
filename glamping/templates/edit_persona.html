@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if datas %}Editar{% else %}Crear{% endif %} Persona - Sistema Glamping</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <a href="/perfil" class="header-link">Mi Perfil</a>
+        <a href="/logout" class="header-link">Cerrar Sesión</a>
+    </div>
+
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="/dashboard">Dashboard</a></li>
+                <li><a href="/roles">Roles</a></li>
+                <li><a href="/usuarios">Usuarios</a></li>
+                <li><a href="/habitaciones">Habitaciones</a></li>
+                <li><a href="/servicio">Servicios</a></li>
+                <li><a href="/paquete">Paquetes</a></li>
+                <li><a href="/cliente">Clientes</a></li>
+                <li><a href="/reservas">Reservas</a></li>
+                <li><a href="/hospedaje">Hospedaje</a></li>
+            </ul>
+        </aside>
+
+        <!-- Contenido principal -->
+        <main class="content">
+            <div class="form-container">
+                <h1 class="form-title">{% if datas %}Editar{% else %}Crear{% endif %} Persona</h1>
+
+                <!-- Flash messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                  {% if messages %}
+                    <div class="flash-messages">
+                      {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                {% endwith %}
+
+                <form id="personaForm" action="{% if datas %}/update_persona/{{datas.0}}{% else %}/add_persona{% endif %}" method="post" novalidate>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="nombre">Nombre</label>
+                            <input type="text" id="nombre" name="nombre" value="{% if datas %}{{datas.1}}{% endif %}" placeholder="Ingrese el nombre" required aria-required="true" autofocus>
+                            <div class="invalid-feedback" id="nombreError" style="display:none;color:#d9534f;">Ingrese el nombre.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="apellido">Apellido</label>
+                            <input type="text" id="apellido" name="apellido" value="{% if datas %}{{datas.2}}{% endif %}" placeholder="Ingrese el apellido" required aria-required="true">
+                            <div class="invalid-feedback" id="apellidoError" style="display:none;color:#d9534f;">Ingrese el apellido.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="idtipoidentificacion">Tipo de Identificación</label>
+                            <input type="number" id="idtipoidentificacion" name="idtipoidentificacion" value="{% if datas %}{{datas.6}}{% endif %}" placeholder="ID Tipo Identificación" required aria-required="true">
+                            <div class="invalid-feedback" id="tipoIdentificacionError" style="display:none;color:#d9534f;">Ingrese el ID del tipo de identificación.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cedula">Número de Identificación</label>
+                            <input type="text" id="cedula" name="cedula" value="{% if datas %}{{datas.7}}{% endif %}" placeholder="Ingrese el número de identificación" required aria-required="true">
+                            <div class="invalid-feedback" id="cedulaError" style="display:none;color:#d9534f;">Ingrese el número de identificación.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="telefono">Teléfono</label>
+                            <input type="text" id="telefono" name="telefono" value="{% if datas %}{{datas.4}}{% endif %}" placeholder="Ingrese el teléfono" required aria-required="true">
+                            <div class="invalid-feedback" id="telefonoError" style="display:none;color:#d9534f;">Ingrese el teléfono.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" value="{% if datas %}{{datas.5}}{% endif %}" placeholder="correo@ejemplo.com" required aria-required="true">
+                            <div class="invalid-feedback" id="emailError" style="display:none;color:#d9534f;">Ingrese un correo válido.</div>
+                        </div>
+
+                        <div class="form-group" style="grid-column: 1 / -1;">
+                            <label for="direccion">Dirección</label>
+                            <textarea id="direccion" name="direccion" rows="3" placeholder="Ingrese la dirección completa" required aria-required="true">{% if datas %}{{datas.3}}{% endif %}</textarea>
+                            <div class="invalid-feedback" id="direccionError" style="display:none;color:#d9534f;">Ingrese la dirección.</div>
+                        </div>
+                    </div>
+
+                    <div class="form-buttons">
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                        <a href="/persona" class="btn btn-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+            <script>
+            document.getElementById('personaForm').addEventListener('submit', function(event) {
+                let valid = true;
+                // Validación nombre
+                const nombre = document.getElementById('nombre');
+                const nombreError = document.getElementById('nombreError');
+                if (!nombre.value.trim()) {
+                    nombreError.style.display = 'block';
+                    nombre.setAttribute('aria-invalid', 'true');
+                    valid = false;
+                } else {
+                    nombreError.style.display = 'none';
+                    nombre.removeAttribute('aria-invalid');
+                }
+                // Validación apellido
+                const apellido = document.getElementById('apellido');
+                const apellidoError = document.getElementById('apellidoError');
+                if (!apellido.value.trim()) {
+                    apellidoError.style.display = 'block';
+                    apellido.setAttribute('aria-invalid', 'true');
+                    valid = false;
+                } else {
+                    apellidoError.style.display = 'none';
+                    apellido.removeAttribute('aria-invalid');
+                }
+                // Validación tipo de identificación
+                const tipoIdentificacion = document.getElementById('idtipoidentificacion');
+                const tipoIdentificacionError = document.getElementById('tipoIdentificacionError');
+                if (!tipoIdentificacion.value || isNaN(tipoIdentificacion.value) || parseInt(tipoIdentificacion.value) <= 0) {
+                    tipoIdentificacionError.style.display = 'block';
+                    tipoIdentificacion.setAttribute('aria-invalid', 'true');
+                    valid = false;
+                } else {
+                    tipoIdentificacionError.style.display = 'none';
+                    tipoIdentificacion.removeAttribute('aria-invalid');
+                }
+                // Validación número de identificación
+                const cedula = document.getElementById('cedula');
+                const cedulaError = document.getElementById('cedulaError');
+                if (!cedula.value.trim()) {
+                    cedulaError.style.display = 'block';
+                    cedula.setAttribute('aria-invalid', 'true');
+                    valid = false;
+                } else {
+                    cedulaError.style.display = 'none';
+                    cedula.removeAttribute('aria-invalid');
+                }
+                // Validación teléfono
+                const telefono = document.getElementById('telefono');
+                const telefonoError = document.getElementById('telefonoError');
+                if (!telefono.value.trim()) {
+                    telefonoError.style.display = 'block';
+                    telefono.setAttribute('aria-invalid', 'true');
+                    valid = false;
+                } else {
+                    telefonoError.style.display = 'none';
+                    telefono.removeAttribute('aria-invalid');
+                }
+                // Validación email
+                const email = document.getElementById('email');
+                const emailError = document.getElementById('emailError');
+                if (!email.value.trim() || !email.value.includes('@')) {
+                    emailError.style.display = 'block';
+                    email.setAttribute('aria-invalid', 'true');
+                    valid = false;
+                } else {
+                    emailError.style.display = 'none';
+                    email.removeAttribute('aria-invalid');
+                }
+                // Validación dirección
+                const direccion = document.getElementById('direccion');
+                const direccionError = document.getElementById('direccionError');
+                if (!direccion.value.trim()) {
+                    direccionError.style.display = 'block';
+                    direccion.setAttribute('aria-invalid', 'true');
+                    valid = false;
+                } else {
+                    direccionError.style.display = 'none';
+                    direccion.removeAttribute('aria-invalid');
+                }
+                if (!valid) {
+                    event.preventDefault();
+                }
+            });
+            </script>
+        </main>
+    </div>
+</body>
+</html>

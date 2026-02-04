@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if data %}Editar{% else %}Crear{% endif %} Rol - Sistema Glamping</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <a href="/perfil" class="header-link">Mi Perfil</a>
+        <a href="/logout" class="header-link">Cerrar Sesión</a>
+    </div>
+
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="/dashboard">Dashboard</a></li>
+                <li><a href="/roles" class="active">Roles</a></li>
+                <li><a href="/usuarios">Usuarios</a></li>
+                <li><a href="/habitaciones">Habitaciones</a></li>
+                <li><a href="/servicio">Servicios</a></li>
+                <li><a href="/paquete">Paquetes</a></li>
+                <li><a href="/cliente">Clientes</a></li>
+                <li><a href="/reservas">Reservas</a></li>
+                <li><a href="/hospedaje">Hospedaje</a></li>
+            </ul>
+        </aside>
+
+        <!-- Contenido principal -->
+        <main class="content">
+            <div class="form-container">
+                <h1 class="form-title">Crear Rol</h1>
+
+                <!-- Flash messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                  {% if messages %}
+                    <div class="flash-messages">
+                      {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                {% endwith %}
+
+                <form id="rolesForm" action="{% if data %}/update_roles/{{data.0}}{% else %}/add_roles{% endif %}" method="post" novalidate>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="nombreRol">Nombre Rol</label>
+                            <input type="text" id="nombreRol" name="nombreRol" value="{% if data %}{{data.1}}{% endif %}" placeholder="Ej: Cliente" required aria-required="true" autofocus>
+                            <div class="invalid-feedback" id="nombreRolError" style="display:none;color:#d9534f;">Ingrese el nombre del rol.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="estado">Estado</label>
+                            <select id="estado" name="estado" required aria-required="true">
+                                <option value="Activo" {% if data and data.2 == 'Activo' %}selected{% endif %}>Activo</option>
+                                <option value="Inactivo" {% if data and data.2 == 'Inactivo' %}selected{% endif %}>Inactivo</option>
+                            </select>
+                            <div class="invalid-feedback" id="estadoError" style="display:none;color:#d9534f;">Seleccione el estado.</div>
+                        </div>
+
+                        <input type="hidden" name="idUsuario" value="{% if data %}{{data.3}}{% else %}1{% endif %}">
+                    </div>
+
+                    <!-- Sección de Permisos -->
+                    <div class="permissions-section">
+                        <h2 class="permissions-title">Permisos a Módulos</h2>
+                        <div class="permissions-grid">
+                            <div class="permission-item">
+                                <span class="permission-label">Dashboard</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" name="permiso_dashboard">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="permission-item">
+                                <span class="permission-label">Servicios</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" name="permiso_servicios">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="permission-item">
+                                <span class="permission-label">Roles</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" name="permiso_roles">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="permission-item">
+                                <span class="permission-label">Paquetes</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" name="permiso_paquetes">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="permission-item">
+                                <span class="permission-label">Usuarios</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" name="permiso_usuarios">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="permission-item">
+                                <span class="permission-label">Clientes</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" name="permiso_clientes">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="permission-item">
+                                <span class="permission-label">Habitaciones</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" name="permiso_habitaciones">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="permission-item">
+                                <span class="permission-label">Reservas</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" name="permiso_reservas">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="permission-item">
+                                <span class="permission-label">Hospedaje</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" name="permiso_hospedaje">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-buttons">
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                        <a href="/roles" class="btn btn-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+            <script>
+            document.getElementById('rolesForm').addEventListener('submit', function(event) {
+                let valid = true;
+                // Validación nombreRol
+                const nombreRol = document.getElementById('nombreRol');
+                const nombreRolError = document.getElementById('nombreRolError');
+                if (!nombreRol.value.trim()) {
+                    nombreRolError.style.display = 'block';
+                    nombreRol.setAttribute('aria-invalid', 'true');
+                    valid = false;
+                } else {
+                    nombreRolError.style.display = 'none';
+                    nombreRol.removeAttribute('aria-invalid');
+                }
+                // Validación estado
+                const estado = document.getElementById('estado');
+                const estadoError = document.getElementById('estadoError');
+                if (!estado.value) {
+                    estadoError.style.display = 'block';
+                    estado.setAttribute('aria-invalid', 'true');
+                    valid = false;
+                } else {
+                    estadoError.style.display = 'none';
+                    estado.removeAttribute('aria-invalid');
+                }
+                if (!valid) {
+                    event.preventDefault();
+                }
+            });
+            </script>
+        </main>
+    </div>
+</body>
+</html>

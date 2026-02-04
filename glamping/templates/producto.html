@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productos - Sistema Glamping</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/table.css') }}">
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <a href="#" class="header-link">Mi Perfil</a>
+        <a href="/login" class="header-link">Cerrar Sesión</a>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="/index">Dashboard</a></li>
+                <li><a href="/cliente">Clientes</a></li>
+                <li><a href="/persona">Personas</a></li>
+                <li><a href="/trabajador">Trabajadores</a></li>
+                <li><a href="/usuarios">Usuarios</a></li>
+                <li><a href="/habitaciones">Habitaciones</a></li>
+                <li><a href="/tipohabitacion">Tipos de Habitación</a></li>
+                <li><a href="/reservas">Reservas</a></li>
+                <li><a href="/paquete">Paquetes</a></li>
+                <li><a href="/producto">Productos</a></li>
+                <li><a href="/servicio">Servicios</a></li>
+                <li><a href="/factura">Facturas</a></li>
+                <li><a href="/metodo_pago">Métodos de Pago</a></li>
+                <li><a href="/tipodepago">Tipos de Pago</a></li>
+                <li><a href="/roles">Roles</a></li>
+                <li><a href="/permisos">Permisos</a></li>
+                <li><a href="/rolespermisos">Roles-Permisos</a></li>
+                <li><a href="/cargo">Cargos</a></li>
+                <li><a href="/tipoidentificacion">Tipos de Identificación</a></li>
+            </ul>
+        </aside>
+
+        <!-- Content -->
+        <main class="content">
+                        <div class="content-header">
+                                <h1 class="page-title">Gestión de Productos</h1>
+                        </div>
+
+                        <!-- Mensajes flash -->
+                        {% with messages = get_flashed_messages(with_categories=true) %}
+                            {% if messages %}
+                                <div class="flash-messages">
+                                    {% for category, message in messages %}
+                                        <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endwith %}
+
+            <!-- Search and Add Section -->
+            <div class="table-actions">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Buscar..." onkeyup="filterTable()">
+                </div>
+                <a href="/edit_producto/0" class="btn-add">+ Agregar Producto</a>
+            </div>
+
+            <!-- Table Container -->
+            <div class="table-container">
+                <table class="data-table" id="dataTable">
+                    <thead>
+                        <tr>
+                            <th>ID Producto</th>
+                            <th>Nombre</th>
+                            <th>Precio</th>
+                            <th>ID Servicio</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for data in datas %}
+                        <tr>
+                            <td>{{data.0}}</td>
+                            <td>{{data.1}}</td>
+                            <td>{{data.2}}</td>
+                            <td>{{data.3}}</td>
+                            <td>{{data.4}}</td>
+                            <td>
+                                <a href="/edit_producto/{{data.0}}" class="btn-edit">Editar</a>
+                                <a href="/delete_producto/{{data.0}}" class="btn-delete" onclick="return confirm('¿Está seguro de eliminar?')">Eliminar</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function filterTable() {
+            const input = document.getElementById('searchInput');
+            const filter = input.value.toUpperCase();
+            const table = document.getElementById('dataTable');
+            const tr = table.getElementsByTagName('tr');
+
+            for (let i = 1; i < tr.length; i++) {
+                let td = tr[i].getElementsByTagName('td');
+                let found = false;
+                
+                for (let j = 0; j < td.length - 1; j++) {
+                    if (td[j]) {
+                        let txtValue = td[j].textContent || td[j].innerText;
+                        if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                            found = true;
+                            break;
+                        }
+                    }
+                }
+                
+                tr[i].style.display = found ? '' : 'none';
+            }
+        }
+    </script>
+</body>
+</html>

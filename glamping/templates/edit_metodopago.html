@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if datas %}Editar{% else %}Crear{% endif %} Método de Pago - Sistema Glamping</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <a href="/perfil" class="header-link">Mi Perfil</a>
+        <a href="/logout" class="header-link">Cerrar Sesión</a>
+    </div>
+
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="/dashboard">Dashboard</a></li>
+                <li><a href="/roles">Roles</a></li>
+                <li><a href="/usuarios">Usuarios</a></li>
+                <li><a href="/habitaciones">Habitaciones</a></li>
+                <li><a href="/servicio">Servicios</a></li>
+                <li><a href="/paquete">Paquetes</a></li>
+                <li><a href="/cliente">Clientes</a></li>
+                <li><a href="/reservas">Reservas</a></li>
+                <li><a href="/hospedaje">Hospedaje</a></li>
+            </ul>
+        </aside>
+
+        <!-- Contenido principal -->
+        <main class="content">
+            <div class="form-container">
+                <h1 class="form-title">{% if datas %}Editar{% else %}Crear{% endif %} Método de Pago</h1>
+
+                <!-- Flash messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                  {% if messages %}
+                    <div class="flash-messages">
+                      {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                {% endwith %}
+
+                <form id="metodoPagoForm" action="{% if datas %}/update_metododepago/{{datas.0}}{% else %}/add_metododepago{% endif %}" method="post" novalidate>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="nombre_metododepago">Nombre del Método de Pago</label>
+                            <input type="text" id="nombre_metododepago" name="nombre_metododepago" value="{% if datas %}{{datas.1}}{% endif %}" placeholder="Ej: Tarjeta de Crédito" required aria-required="true" autofocus>
+                            <div class="invalid-feedback" id="nombreMetodoError" style="display:none;color:#d9534f;">Ingrese el nombre del método de pago.</div>
+                        </div>
+                    </div>
+
+                    <div class="form-buttons">
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                        <a href="/metodo_pago" class="btn btn-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+            <script>
+            document.getElementById('metodoPagoForm').addEventListener('submit', function(event) {
+                let valid = true;
+                const nombre = document.getElementById('nombre_metododepago');
+                const nombreError = document.getElementById('nombreMetodoError');
+                if (!nombre.value.trim()) {
+                    nombreError.style.display = 'block';
+                    nombre.setAttribute('aria-invalid', 'true');
+                    valid = false;
+                } else {
+                    nombreError.style.display = 'none';
+                    nombre.removeAttribute('aria-invalid');
+                }
+                if (!valid) {
+                    event.preventDefault();
+                }
+            });
+            </script>
+        </main>
+    </div>
+</body>
+</html>

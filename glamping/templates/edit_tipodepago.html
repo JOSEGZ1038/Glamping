@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if datas %}Editar{% else %}Crear{% endif %} Tipo de Pago - Sistema Glamping</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <a href="/perfil" class="header-link">Mi Perfil</a>
+        <a href="/logout" class="header-link">Cerrar Sesión</a>
+    </div>
+
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="/dashboard">Dashboard</a></li>
+                <li><a href="/roles">Roles</a></li>
+                <li><a href="/usuarios">Usuarios</a></li>
+                <li><a href="/habitaciones">Habitaciones</a></li>
+                <li><a href="/servicio">Servicios</a></li>
+                <li><a href="/paquete">Paquetes</a></li>
+                <li><a href="/cliente">Clientes</a></li>
+                <li><a href="/reservas">Reservas</a></li>
+                <li><a href="/hospedaje">Hospedaje</a></li>
+            </ul>
+        </aside>
+
+        <!-- Contenido principal -->
+        <main class="content">
+            <div class="form-container">
+                <h1 class="form-title">{% if datas %}Editar{% else %}Crear{% endif %} Tipo de Pago</h1>
+
+                <!-- Flash messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                  {% if messages %}
+                    <div class="flash-messages">
+                      {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                {% endwith %}
+
+                <form id="tipodepagoForm" action="{% if datas %}/update_tipodepago/{{datas.0}}{% else %}/add_tipodepago{% endif %}" method="post" novalidate>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="fechapago">Fecha de Pago</label>
+                            <input type="date" id="fechapago" name="fechapago" value="{% if datas %}{{datas.1}}{% endif %}" required aria-required="true" autofocus>
+                            <div class="invalid-feedback" id="fechapagoError" style="display:none;color:#d9534f;">Seleccione la fecha de pago.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="idmetododepago">Método de Pago</label>
+                            <input type="number" id="idmetododepago" name="idmetododepago" value="{% if datas %}{{datas.2}}{% endif %}" placeholder="ID Método de Pago" required aria-required="true">
+                            <div class="invalid-feedback" id="idmetododepagoError" style="display:none;color:#d9534f;">Ingrese el ID del método de pago.</div>
+                        </div>
+                    </div>
+
+                    <div class="form-buttons">
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                        <a href="/tipodepago" class="btn btn-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+            <script>
+            document.getElementById('tipodepagoForm').addEventListener('submit', function(event) {
+                let valid = true;
+                // Validación fechapago
+                const fechapago = document.getElementById('fechapago');
+                const fechapagoError = document.getElementById('fechapagoError');
+                if (!fechapago.value) {
+                    fechapagoError.style.display = 'block';
+                    fechapago.setAttribute('aria-invalid', 'true');
+                    valid = false;
+                } else {
+                    fechapagoError.style.display = 'none';
+                    fechapago.removeAttribute('aria-invalid');
+                }
+                // Validación idmetododepago
+                const idmetododepago = document.getElementById('idmetododepago');
+                const idmetododepagoError = document.getElementById('idmetododepagoError');
+                if (!idmetododepago.value || isNaN(idmetododepago.value) || parseInt(idmetododepago.value) <= 0) {
+                    idmetododepagoError.style.display = 'block';
+                    idmetododepago.setAttribute('aria-invalid', 'true');
+                    valid = false;
+                } else {
+                    idmetododepagoError.style.display = 'none';
+                    idmetododepago.removeAttribute('aria-invalid');
+                }
+                if (!valid) {
+                    event.preventDefault();
+                }
+            });
+            </script>
+        </main>
+    </div>
+</body>
+</html>

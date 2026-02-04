@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar Habitación - Sistema Glamping</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/forms-extended.css') }}">
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <a href="/perfil" class="header-link">Mi Perfil</a>
+        <a href="/logout" class="header-link">Cerrar Sesión</a>
+    </div>
+
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="/dashboard">Dashboard</a></li>
+                <li><a href="/roles">Roles</a></li>
+                <li><a href="/usuarios">Usuarios</a></li>
+                <li><a href="/habitaciones" class="active">Habitaciones</a></li>
+                <li><a href="/servicio">Servicios</a></li>
+                <li><a href="/paquete">Paquetes</a></li>
+                <li><a href="/cliente">Clientes</a></li>
+                <li><a href="/reservas">Reservas</a></li>
+                <li><a href="/hospedaje">Hospedaje</a></li>
+            </ul>
+        </aside>
+
+        <!-- Contenido principal -->
+        <main class="content">
+                        <div class="form-container" style="max-width: 1000px;">
+                                <h1 class="form-title">Registrar Habitación</h1>
+
+                                <!-- Flash messages -->
+                                {% with messages = get_flashed_messages(with_categories=true) %}
+                                    {% if messages %}
+                                        <div class="flash-messages">
+                                            {% for category, message in messages %}
+                                                <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                {% endwith %}
+
+                                <form id="habitacionForm" action="{% if datas %}/update_habitaciones/{{datas.0}}{% else %}/add_habitaciones{% endif %}" method="post" enctype="multipart/form-data" class="form-with-image" novalidate>
+                    <!-- Columna Izquierda -->
+                    <div class="form-left">
+                        <div class="form-group">
+                            <label for="numero">Habitación Nro.</label>
+                            <input type="text" id="numero" name="numero" value="{% if datas %}{{datas.1}}{% endif %}" placeholder="205" required aria-required="true" autofocus>
+                            <div class="invalid-feedback" id="numeroError" style="display:none;color:#d9534f;">Ingrese el número de habitación.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="estado">Estado</label>
+                            <select id="estado" name="estado" required aria-required="true">
+                                <option value="Disponible" {% if datas and datas.3 == 'Disponible' %}selected{% endif %}>Disponible</option>
+                                <option value="No Disponible" {% if datas and datas.3 == 'No Disponible' %}selected{% endif %}>No Disponible</option>
+                            </select>
+                            <div class="invalid-feedback" id="estadoError" style="display:none;color:#d9534f;">Seleccione el estado.</div>
+                        </div>
+
+                        <div class="checkbox-section">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="aire" name="aire_acondicionado">
+                                <label for="aire">Aire Acondicionado</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="nevera" name="nevera">
+                                <label for="nevera">Nevera</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="jacuzzi" name="jacuzzi">
+                                <label for="jacuzzi">Jacuzzi</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="ventilador" name="ventilador">
+                                <label for="ventilador">Ventilador</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="cama_agua" name="cama_agua">
+                                <label for="cama_agua">Cama de Agua</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="televisor" name="televisor">
+                                <label for="televisor">Televisor</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Columna Derecha -->
+                    <div class="form-right">
+                        <div class="form-group">
+                            <label for="tipo">Tipo</label>
+                            <select id="tipo" name="idtipohabitacion" required aria-required="true">
+                                <option value="">Seleccione...</option>
+                                <option value="1" {% if datas and datas.2 == 1 %}selected{% endif %}>Simple</option>
+                                <option value="2" {% if datas and datas.2 == 2 %}selected{% endif %}>Doble</option>
+                                <option value="3" {% if datas and datas.2 == 3 %}selected{% endif %}>Cuádruple</option>
+                            </select>
+                            <div class="invalid-feedback" id="tipoError" style="display:none;color:#d9534f;">Seleccione el tipo de habitación.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="precio">Precio</label>
+                            <input type="text" id="precio" name="precio" value="100.00,00$" required aria-required="true">
+                            <div class="invalid-feedback" id="precioError" style="display:none;color:#d9534f;">Ingrese un precio válido.</div>
+                        </div>
+
+                        <div class="image-upload-section">
+                            <div class="image-preview">
+                                <img id="preview" src="{{ url_for('static', filename='images/room-placeholder.jpg') }}" alt="Preview" style="display:none;">
+                                <span class="image-preview-placeholder" id="placeholder">Vista previa de imagen</span>
+                            </div>
+                            <div class="image-thumbnails">
+                                <div class="thumbnail">
+                                    <img src="{{ url_for('static', filename='images/thumb1.jpg') }}" alt="Thumb 1">
+                                </div>
+                                <div class="thumbnail">
+                                    <img src="{{ url_for('static', filename='images/thumb2.jpg') }}" alt="Thumb 2">
+                                </div>
+                            </div>
+                            <label for="imagen" class="upload-button">
+                                📷 Subir Fotos
+                                <input type="file" id="imagen" name="imagen" accept="image/*" multiple>
+                            </label>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="descripcion">Descripción</label>
+                            <textarea id="descripcion" name="descripcion" class="description-area" placeholder="Habitación con balcón vista al embalse de truchas">{% if datas %}{{datas.4}}{% endif %}</textarea>
+                            <div class="invalid-feedback" id="descripcionError" style="display:none;color:#d9534f;">Ingrese una descripción.</div>
+                        </div>
+                    </div>
+
+                    <div class="form-buttons" style="grid-column: 1 / -1;">
+                        <a href="/habitaciones" class="btn btn-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Preview de imagen
+        document.getElementById('imagen').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('preview').src = e.target.result;
+                    document.getElementById('preview').style.display = 'block';
+                    document.getElementById('placeholder').style.display = 'none';
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Validación accesible del formulario
+        document.getElementById('habitacionForm').addEventListener('submit', function(event) {
+            let valid = true;
+            // Validación número de habitación
+            const numero = document.getElementById('numero');
+            const numeroError = document.getElementById('numeroError');
+            if (!numero.value.trim()) {
+                numeroError.style.display = 'block';
+                numero.setAttribute('aria-invalid', 'true');
+                valid = false;
+            } else {
+                numeroError.style.display = 'none';
+                numero.removeAttribute('aria-invalid');
+            }
+            // Validación estado
+            const estado = document.getElementById('estado');
+            const estadoError = document.getElementById('estadoError');
+            if (!estado.value) {
+                estadoError.style.display = 'block';
+                estado.setAttribute('aria-invalid', 'true');
+                valid = false;
+            } else {
+                estadoError.style.display = 'none';
+                estado.removeAttribute('aria-invalid');
+            }
+            // Validación tipo
+            const tipo = document.getElementById('tipo');
+            const tipoError = document.getElementById('tipoError');
+            if (!tipo.value) {
+                tipoError.style.display = 'block';
+                tipo.setAttribute('aria-invalid', 'true');
+                valid = false;
+            } else {
+                tipoError.style.display = 'none';
+                tipo.removeAttribute('aria-invalid');
+            }
+            // Validación precio
+            const precio = document.getElementById('precio');
+            const precioError = document.getElementById('precioError');
+            if (!precio.value.trim() || isNaN(precio.value.replace(/[^\d.]/g, '')) || parseFloat(precio.value.replace(/[^\d.]/g, '')) <= 0) {
+                precioError.style.display = 'block';
+                precio.setAttribute('aria-invalid', 'true');
+                valid = false;
+            } else {
+                precioError.style.display = 'none';
+                precio.removeAttribute('aria-invalid');
+            }
+            // Validación descripción
+            const descripcion = document.getElementById('descripcion');
+            const descripcionError = document.getElementById('descripcionError');
+            if (!descripcion.value.trim()) {
+                descripcionError.style.display = 'block';
+                descripcion.setAttribute('aria-invalid', 'true');
+                valid = false;
+            } else {
+                descripcionError.style.display = 'none';
+                descripcion.removeAttribute('aria-invalid');
+            }
+            if (!valid) {
+                event.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>

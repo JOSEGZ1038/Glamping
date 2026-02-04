@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sistema Glamping</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <style>
+        /* Estilos adicionales para el dashboard de índice */
+        .welcome-section {
+            background-color: white;
+            border: 2px solid #333;
+            border-radius: 8px;
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .welcome-section h2 {
+            color: #d32f2f;
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .welcome-section p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .module-card {
+            background-color: white;
+            border: 2px solid #333;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .module-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .module-card h3 {
+            color: #d32f2f;
+            font-size: 20px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .module-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .module-card li {
+            margin: 12px 0;
+        }
+
+        .module-card a {
+            display: block;
+            padding: 12px 15px;
+            background-color: #4a90e2;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+            font-size: 14px;
+        }
+
+        .module-card a:hover {
+            background-color: #357abd;
+        }
+
+        .footer-info {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #666;
+            background-color: white;
+            border: 2px solid #333;
+            border-radius: 8px;
+        }
+
+        .footer-info p {
+            margin: 10px 0;
+            font-size: 14px;
+        }
+
+        .footer-info strong {
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <a href="#" class="header-link">Mi Perfil</a>
+        <a href="/login" class="header-link">Cerrar Sesión</a>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="/cliente">Clientes</a></li>
+                <li><a href="/persona">Personas</a></li>
+                <li><a href="/trabajador">Trabajadores</a></li>
+                <li><a href="/usuarios">Usuarios</a></li>
+                <li><a href="/habitaciones">Habitaciones</a></li>
+                <li><a href="/tipohabitacion">Tipos de Habitación</a></li>
+                <li><a href="/reservas">Reservas</a></li>
+                <li><a href="/paquete">Paquetes</a></li>
+                <li><a href="/paquetehabitaciones">Paquetes-Habitaciones</a></li>
+                <li><a href="/producto">Productos</a></li>
+                <li><a href="/productopaquete">Producto-Paquetes</a></li>
+                <li><a href="/servicio">Servicios</a></li>
+                <li><a href="/factura">Facturas</a></li>
+                <li><a href="/metodo_pago">Métodos de Pago</a></li>
+                <li><a href="/tipodepago">Tipos de Pago</a></li>
+                <li><a href="/roles">Roles</a></li>
+                <li><a href="/permisos">Permisos</a></li>
+                <li><a href="/rolespermisos">Roles-Permisos</a></li>
+                <li><a href="/cargo">Cargos</a></li>
+                <li><a href="/tipoidentificacion">Tipos de Identificación</a></li>
+            </ul>
+        </aside>
+
+        <!-- Content -->
+        <main class="content">
+                        <!-- Mensajes flash -->
+                        {% with messages = get_flashed_messages(with_categories=true) %}
+                            {% if messages %}
+                                <div class="flash-messages">
+                                    {% for category, message in messages %}
+                                        <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endwith %}
+
+                        <!-- Welcome Section -->
+                        <div class="welcome-section">
+                                <h2>🏕️ Sistema de Gestión Glamping</h2>
+                                <p>Panel de Control Principal - Accede a todas las funciones del sistema</p>
+                        </div>
+
+            <!-- Modules Grid -->
+            <div class="modules-grid">
+                <!-- GESTIÓN DE PERSONAS -->
+                <div class="module-card">
+                    <h3>👥 Gestión de Personas</h3>
+                    <ul>
+                        <li><a href="/cliente">📋 Clientes</a></li>
+                        <li><a href="/persona">👤 Personas</a></li>
+                        <li><a href="/trabajador">👷 Trabajadores</a></li>
+                        <li><a href="/usuarios">🔐 Usuarios</a></li>
+                    </ul>
+                </div>
+
+                <!-- GESTIÓN HOTELERA -->
+                <div class="module-card">
+                    <h3>🏨 Gestión Hotelera</h3>
+                    <ul>
+                        <li><a href="/habitaciones">🛏️ Habitaciones</a></li>
+                        <li><a href="/tipohabitacion">🏠 Tipos de Habitación</a></li>
+                        <li><a href="/reservas">📅 Reservas</a></li>
+                        <li><a href="/paquete">📦 Paquetes</a></li>
+                        <li><a href="/paquetehabitaciones">🏠📦 Paquetes-Habitaciones</a></li>
+                    </ul>
+                </div>
+
+                <!-- GESTIÓN COMERCIAL -->
+                <div class="module-card">
+                    <h3>💰 Gestión Comercial</h3>
+                    <ul>
+                        <li><a href="/producto">🛍️ Productos</a></li>
+                        <li><a href="/productopaquete">📦🛍️ Producto-Paquetes</a></li>
+                        <li><a href="/servicio">⚙️ Servicios</a></li>
+                        <li><a href="/factura">🧾 Facturas</a></li>
+                        <li><a href="/metodo_pago">💳 Métodos de Pago</a></li>
+                        <li><a href="/tipodepago">💰 Tipos de Pago</a></li>
+                    </ul>
+                </div>
+
+                <!-- ADMINISTRACIÓN -->
+                <div class="module-card">
+                    <h3>⚙️ Administración</h3>
+                    <ul>
+                        <li><a href="/roles">🎭 Roles</a></li>
+                        <li><a href="/permisos">🔑 Permisos</a></li>
+                        <li><a href="/rolespermisos">🎭🔑 Roles-Permisos</a></li>
+                        <li><a href="/cargo">💼 Cargos</a></li>
+                        <li><a href="/tipoidentificacion">🆔 Tipos de Identificación</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Footer Info -->
+            <div class="footer-info">
+                <p>💡 <strong>Sistema actualizado</strong> - Todas las funciones están operativas</p>
+                <p>🔄 Los cambios se guardan automáticamente</p>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

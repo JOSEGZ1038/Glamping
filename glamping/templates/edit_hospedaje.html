@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if datas %}Editar{% else %}Crear{% endif %} Hospedaje - Sistema Glamping</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
+    <style>
+        .hospedaje-form {
+            max-width: 100%;
+            padding: 20px;
+        }
+
+        .section-title {
+            background-color: #f0f0f0;
+            padding: 10px 15px;
+            border: 2px solid #333;
+            border-radius: 4px;
+            font-weight: bold;
+            margin: 20px 0 15px 0;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-inline {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .mini-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background-color: white;
+            border: 2px solid #333;
+        }
+
+        .mini-table th,
+        .mini-table td {
+            padding: 8px;
+            border: 1px solid #ddd;
+            font-size: 13px;
+        }
+
+        .mini-table th {
+            background-color: #f8f8f8;
+            font-weight: bold;
+        }
+
+        .mini-table tbody tr:nth-child(even) {
+            background-color: #fff5e6;
+        }
+
+        .mini-table tbody tr:nth-child(odd) {
+            background-color: #ffe0b3;
+        }
+
+        .mini-table select {
+            width: 100%;
+            padding: 5px;
+            border: 1px solid #999;
+            border-radius: 4px;
+        }
+
+        .mini-table input[type="number"] {
+            width: 60px;
+            padding: 5px;
+            border: 1px solid #999;
+            border-radius: 4px;
+        }
+
+        .action-icons {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+        }
+
+        .icon-small {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: none;
+            font-size: 14px;
+        }
+
+        .icon-green {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .icon-red {
+            background-color: #d32f2f;
+            color: white;
+        }
+
+        .icon-yellow {
+            background-color: #FFC107;
+            color: white;
+        }
+
+        .btn-add {
+            background-color: #4CAF50;
+            color: white;
+            border: 2px solid #333;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .btn-add:hover {
+            background-color: #45a049;
+        }
+
+        .total-section {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            align-items: center;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+
+        .guest-search {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .guest-search button {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: 2px solid #333;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border: 2px solid #333;
+            border-radius: 8px;
+            max-width: 600px;
+            width: 90%;
+        }
+
+        .modal-image {
+            width: 100%;
+            max-height: 500px;
+            object-fit: contain;
+        }
+
+        .close-modal {
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <a href="/perfil" class="header-link">Mi Perfil</a>
+        <a href="/logout" class="header-link">Cerrar Sesión</a>
+    </div>
+
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="/dashboard">Dashboard</a></li>
+                <li><a href="/roles">Roles</a></li>
+                <li><a href="/usuarios">Usuarios</a></li>
+                <li><a href="/habitaciones">Habitaciones</a></li>
+                <li><a href="/servicio">Servicios</a></li>
+                <li><a href="/paquete">Paquetes</a></li>
+                <li><a href="/cliente">Clientes</a></li>
+                <li><a href="/reservas">Reservas</a></li>
+                <li><a href="/hospedaje" class="active">Hospedaje</a></li>
+            </ul>
+        </aside>
+
+        <!-- Contenido principal -->
+        <main class="content">
+                        <div class="form-container hospedaje-form">
+                                <h1 class="form-title">Registro de Hospedaje</h1>
+
+                                <!-- Flash messages -->
+                                {% with messages = get_flashed_messages(with_categories=true) %}
+                                    {% if messages %}
+                                        <div class="flash-messages">
+                                            {% for category, message in messages %}
+                                                <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                {% endwith %}
+
+                                <form id="hospedajeForm" action="{% if datas %}/update_hospedaje/{{datas.0}}{% else %}/add_hospedaje{% endif %}" method="post" novalidate>
+                    
+                    <!-- Datos del Cliente -->
+                    <div class="section-title">Datos del Cliente que Reservó</div>
+                    <div class="guest-search">
+                        <div class="form-group" style="flex: 1;">
+                            <label for="nombres">Nombres</label>
+                            <input type="text" id="nombres" name="nombres" value="Lukas" required aria-required="true" autofocus>
+                            <div class="invalid-feedback" id="nombresError" style="display:none;color:#d9534f;">Ingrese el nombre.</div>
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label for="apellidos">Apellidos</label>
+                            <input type="text" id="apellidos" name="apellidos" value="Torres" required aria-required="true">
+                            <div class="invalid-feedback" id="apellidosError" style="display:none;color:#d9534f;">Ingrese los apellidos.</div>
+                        </div>
+                        <div class="form-group" style="width: 150px;">
+                            <label for="tipoDoc">CC</label>
+                            <select id="tipoDoc" name="tipoDoc" required>
+                                <option value="CC" selected>CC</option>
+                                <option value="CE">CE</option>
+                                <option value="TI">TI</option>
+                                <option value="PA">PA</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="width: 200px;">
+                            <label for="nroDocumento">Nro. Documento</label>
+                            <input type="text" id="nroDocumento" name="nroDocumento" value="1033256387" required aria-required="true">
+                            <div class="invalid-feedback" id="nroDocumentoError" style="display:none;color:#d9534f;">Ingrese el número de documento.</div>
+                        </div>
+                        <button type="button" class="btn-add" style="align-self: flex-end;">🔍</button>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="direccion">Dirección</label>
+                            <input type="text" id="direccion" name="direccion" value="CR 8u" required aria-required="true">
+                            <div class="invalid-feedback" id="direccionError" style="display:none;color:#d9534f;">Ingrese la dirección.</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="correo">Correo</label>
+                            <input type="email" id="correo" name="correo" value="Lukas05@" required aria-required="true">
+                            <div class="invalid-feedback" id="correoError" style="display:none;color:#d9534f;">Ingrese un correo válido.</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="telefono">Teléfono</label>
+                            <input type="tel" id="telefono" name="telefono" value="+57 8x4 Px28R5R" required aria-required="true">
+                            <div class="invalid-feedback" id="telefonoError" style="display:none;color:#d9534f;">Ingrese el teléfono.</div>
+                        </div>
+                    </div>
+
+                    <!-- Adicionar Huésped -->
+                    <div class="section-title">Adicionar Huésped</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="nombreHuesped">Nombres</label>
+                            <input type="text" id="nombreHuesped" name="nombreHuesped" value="Lukas">
+                        </div>
+                        <div class="form-group">
+                            <label for="apellidoHuesped">Apellidos</label>
+                            <input type="text" id="apellidoHuesped" name="apellidoHuesped" value="Torres">
+                        </div>
+                        <div class="form-group">
+                            <label for="tipoDocHuesped">CC</label>
+                            <select id="tipoDocHuesped" name="tipoDocHuesped">
+                                <option value="CC" selected>CC</option>
+                                <option value="CE">CE</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="nroDocHuesped">Nro. Documento</label>
+                            <input type="text" id="nroDocHuesped" name="nroDocHuesped" value="1033256387">
+                        </div>
+                        <div class="form-group">
+                            <label for="estadoHuesped">Estado</label>
+                            <select id="estadoHuesped" name="estadoHuesped">
+                                <option value="Activo" selected>Activo</option>
+                                <option value="Inactivo">Inactivo</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="edadHuesped">Edad</label>
+                            <input type="number" id="edadHuesped" name="edadHuesped" value="15" style="width: 100px;">
+                        </div>
+                    </div>
+                    <button type="button" class="btn-add">Guardar</button>
+
+                    <!-- Tabla de Huéspedes -->
+                    <table class="mini-table">
+                        <thead>
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Documento</th>
+                                <th>Nombres</th>
+                                <th>Apellidos</th>
+                                <th>Edad</th>
+                                <th>Estado</th>
+                                <th>Operaciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>CC</td>
+                                <td>1033256387</td>
+                                <td>Sofia</td>
+                                <td>Parra</td>
+                                <td>21</td>
+                                <td>Palmiro</td>
+                                <td>
+                                    <div class="action-icons">
+                                        <button type="button" class="icon-small icon-yellow">📝</button>
+                                        <button type="button" class="icon-small icon-red">🗑️</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>TI</td>
+                                <td>1033256387</td>
+                                <td>Lukas</td>
+                                <td>Torres</td>
+                                <td>15</td>
+                                <td>Activo</td>
+                                <td>
+                                    <div class="action-icons">
+                                        <button type="button" class="icon-small icon-yellow">📝</button>
+                                        <button type="button" class="icon-small icon-red">🗑️</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- Datos Generales de la Reserva -->
+                    <div class="section-title">Datos Generales de la Reserva</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="noHospedaje">No Hospedaje</label>
+                            <input type="text" id="noHospedaje" name="noHospedaje" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="noReserva">No Reserva</label>
+                            <input type="text" id="noReserva" name="noReserva" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="fechaReserva">Fecha Reserva</label>
+                            <input type="date" id="fechaReserva" name="fechaReserva" value="2023-04-15" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="fechaInicio">Inicio</label>
+                            <input type="date" id="fechaInicio" name="fechaInicio" value="2023-04-15" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="fechaFin">Fin</label>
+                            <input type="date" id="fechaFin" name="fechaFin" value="2023-04-18" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="nroPersonas">Nro Personas</label>
+                            <input type="number" id="nroPersonas" name="nroPersonas" value="21" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="estado">Estado</label>
+                            <select id="estado" name="estado">
+                                <option value="Ejecucion" selected>Ejecución</option>
+                                <option value="Cancelado">Cancelado</option>
+                                <option value="Finalizado">Finalizado</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>&nbsp;</label>
+                            <button type="button" class="btn-add" style="width: 100%;">Cancelado / Finalizado</button>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="valorTotal">Valor Total</label>
+                            <input type="text" id="valorTotal" name="valorTotal" value="$ 2.2xx.uuU.u" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="anticipoPagado">Anticipo Pagado</label>
+                            <input type="text" id="anticipoPagado" name="anticipoPagado" value="$ 1.Xx.uuu.uu">
+                        </div>
+                        <div class="form-group">
+                            <label for="fechaAnticipo">📅</label>
+                            <input type="date" id="fechaAnticipo" name="fechaAnticipo" value="2023-08-18">
+                        </div>
+                        <div class="form-group">
+                            <label for="completacionPago">Completación de Pago</label>
+                            <input type="text" id="completacionPago" name="completacionPago" value="$ u">
+                        </div>
+                        <div class="form-group">
+                            <label for="fechaCompletacion">📅</label>
+                            <input type="date" id="fechaCompletacion" name="fechaCompletacion" value="2023-07-07">
+                        </div>
+                    </div>
+
+                    <!-- Detalle de la Reserva - Paquetes -->
+                    <div class="section-title">Detalle de la Reserva - Paquetes Reservados</div>
+                    <table class="mini-table">
+                        <thead>
+                            <tr>
+                                <th>IdPaquete</th>
+                                <th>Nombre</th>
+                                <th>Descripción</th>
+                                <th>Precio Paquete</th>
+                                <th>Cantidad</th>
+                                <th>Personas</th>
+                                <th>Sub-Total</th>
+                                <th>Operaciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>2024</td>
+                                <td>Vamos en Familia</td>
+                                <td>Familiar para tu...</td>
+                                <td>1.000.000$</td>
+                                <td>2</td>
+                                <td>2U</td>
+                                <td>2.000.000$</td>
+                                <td>
+                                    <div class="action-icons">
+                                        <button type="button" class="icon-small icon-yellow">📝</button>
+                                        <button type="button" class="icon-small icon-green">📄</button>
+                                        <button type="button" class="icon-small icon-red">🗑️</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>2028</td>
+                                <td>Simple</td>
+                                <td>Para 1 persona</td>
+                                <td>50u.uuu$</td>
+                                <td>1</td>
+                                <td>1</td>
+                                <td></td>
+                                <td>
+                                    <div class="action-icons">
+                                        <button type="button" class="icon-small icon-yellow">📝</button>
+                                        <button type="button" class="icon-small icon-green">📄</button>
+                                        <button type="button" class="icon-small icon-red">🗑️</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- Hospedaje -->
+                    <div class="section-title">Hospedaje</div>
+                    <table class="mini-table">
+                        <thead>
+                            <tr>
+                                <th>Tipo Habitación</th>
+                                <th>Nro. Part.</th>
+                                <th>Habitaciones</th>
+                                <th>Operaciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Cuadruple</td>
+                                <td>4</td>
+                                <td>
+                                    <select>
+                                        <option>3x5</option>
+                                        <option>3x2</option>
+                                        <option>3x3</option>
+                                        <option>3x4</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <div class="action-icons">
+                                        <button type="button" class="icon-small icon-green">✓</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Cuadruple</td>
+                                <td>4</td>
+                                <td>
+                                    <select>
+                                        <option>3x2</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <div class="action-icons">
+                                        <button type="button" class="icon-small icon-green">✓</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Cuadruple</td>
+                                <td>4</td>
+                                <td>
+                                    <select>
+                                        <option>3x2</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <div class="action-icons">
+                                        <button type="button" class="icon-small icon-green">✓</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Cuadruple</td>
+                                <td>4</td>
+                                <td>
+                                    <select>
+                                        <option>3x4</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <div class="action-icons">
+                                        <button type="button" class="icon-small icon-green">✓</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Doble</td>
+                                <td>2</td>
+                                <td>
+                                    <select>
+                                        <option>u1</option>
+                                        <option>u2</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <div class="action-icons">
+                                        <button type="button" class="icon-small icon-green">✓</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Simple</td>
+                                <td>1</td>
+                                <td>
+                                    <select>
+                                        <option>uR</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <div class="action-icons">
+                                        <button type="button" class="icon-small icon-green">✓</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="nroPersonasTotal">Nro Personas</label>
+                            <input type="number" id="nroPersonasTotal" name="nroPersonasTotal" value="21" readonly>
+                        </div>
+                    </div>
+
+                    <!-- Servicios -->
+                    <div class="section-title">Servicios</div>
+                    <table class="mini-table">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Tipo de Servicio</th>
+                                <th>Precio</th>
+                                <th>Cantidad</th>
+                                <th>Sub-Total</th>
+                                <th>Operaciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Desayuno</td>
+                                <td>Alimentación</td>
+                                <td>10.000$</td>
+                                <td>10</td>
+                                <td>100.000$</td>
+                                <td>
+                                    <div class="action-icons">
+                                        <button type="button" class="icon-small icon-green">✓</button>
+                                        <button type="button" class="icon-small icon-red">🚫</button>
+                                        <button type="button" class="icon-small icon-red">🗑️</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Spa</td>
+                                <td>Salud</td>
+                                <td>40.000$</td>
+                                <td>2</td>
+                                <td>80.000$</td>
+                                <td>
+                                    <div class="action-icons">
+                                        <button type="button" class="icon-small icon-green">✓</button>
+                                        <button type="button" class="icon-small icon-red">🚫</button>
+                                        <button type="button" class="icon-small icon-red">🗑️</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="total-section">
+                        <span>Total Servicios:</span>
+                        <span>180.000$</span>
+                    </div>
+
+                    <div class="form-buttons">
+                        <a href="/hospedaje" class="btn btn-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal para ver imagen de habitación -->
+    <div id="imageModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <img id="modalImage" src="" alt="Foto de Habitación" class="modal-image">
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function closeModal() {
+            document.getElementById('imageModal').classList.remove('active');
+        }
+
+        // Ejemplo de cómo abrir el modal (puedes conectarlo con tus botones)
+        function showRoomImage(imageUrl) {
+            document.getElementById('modalImage').src = imageUrl;
+            document.getElementById('imageModal').classList.add('active');
+        }
+
+        // Validación accesible del formulario principal de hospedaje
+        document.getElementById('hospedajeForm').addEventListener('submit', function(event) {
+            let valid = true;
+            // Validación nombres
+            const nombres = document.getElementById('nombres');
+            const nombresError = document.getElementById('nombresError');
+            if (!nombres.value.trim()) {
+                nombresError.style.display = 'block';
+                nombres.setAttribute('aria-invalid', 'true');
+                valid = false;
+            } else {
+                nombresError.style.display = 'none';
+                nombres.removeAttribute('aria-invalid');
+            }
+            // Validación apellidos
+            const apellidos = document.getElementById('apellidos');
+            const apellidosError = document.getElementById('apellidosError');
+            if (!apellidos.value.trim()) {
+                apellidosError.style.display = 'block';
+                apellidos.setAttribute('aria-invalid', 'true');
+                valid = false;
+            } else {
+                apellidosError.style.display = 'none';
+                apellidos.removeAttribute('aria-invalid');
+            }
+            // Validación nroDocumento
+            const nroDocumento = document.getElementById('nroDocumento');
+            const nroDocumentoError = document.getElementById('nroDocumentoError');
+            if (!nroDocumento.value.trim()) {
+                nroDocumentoError.style.display = 'block';
+                nroDocumento.setAttribute('aria-invalid', 'true');
+                valid = false;
+            } else {
+                nroDocumentoError.style.display = 'none';
+                nroDocumento.removeAttribute('aria-invalid');
+            }
+            // Validación dirección
+            const direccion = document.getElementById('direccion');
+            const direccionError = document.getElementById('direccionError');
+            if (!direccion.value.trim()) {
+                direccionError.style.display = 'block';
+                direccion.setAttribute('aria-invalid', 'true');
+                valid = false;
+            } else {
+                direccionError.style.display = 'none';
+                direccion.removeAttribute('aria-invalid');
+            }
+            // Validación correo
+            const correo = document.getElementById('correo');
+            const correoError = document.getElementById('correoError');
+            if (!correo.value.trim() || !correo.value.includes('@')) {
+                correoError.style.display = 'block';
+                correo.setAttribute('aria-invalid', 'true');
+                valid = false;
+            } else {
+                correoError.style.display = 'none';
+                correo.removeAttribute('aria-invalid');
+            }
+            // Validación teléfono
+            const telefono = document.getElementById('telefono');
+            const telefonoError = document.getElementById('telefonoError');
+            if (!telefono.value.trim()) {
+                telefonoError.style.display = 'block';
+                telefono.setAttribute('aria-invalid', 'true');
+                valid = false;
+            } else {
+                telefonoError.style.display = 'none';
+                telefono.removeAttribute('aria-invalid');
+            }
+            if (!valid) {
+                event.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>

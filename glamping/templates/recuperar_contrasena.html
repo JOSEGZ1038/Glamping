@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recuperar Contraseña - Sistema Glamping</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body>
+    <div class="auth-container">
+        <!-- Mensajes flash -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-messages">
+              {% for category, message in messages %}
+                <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+        <form class="auth-form" id="recuperarForm" method="POST" action="/recuperar_contrasena" novalidate>
+            <div class="form-group">
+                <label for="correo">Correo Registrado</label>
+                <input type="email" id="correo" name="correo" required aria-required="true" autofocus>
+                <div class="invalid-feedback" id="correoError" style="display:none;color:#d9534f;">Ingrese un correo válido.</div>
+            </div>
+            <div class="button-group">
+                <button type="submit" class="btn btn-primary">Enviar</button>
+                <a href="/login" class="btn btn-secondary">Cancelar</a>
+            </div>
+            <div class="links-container">
+                <a href="#" class="link">Se ha enviado URL+Código a su correo</a>
+            </div>
+        </form>
+    </div>
+    <script>
+    document.getElementById('recuperarForm').addEventListener('submit', function(event) {
+        let valid = true;
+        const correo = document.getElementById('correo');
+        const correoError = document.getElementById('correoError');
+        if (!correo.value.trim() || !correo.value.match(/^\S+@\S+\.\S+$/)) {
+            correoError.style.display = 'block';
+            correo.setAttribute('aria-invalid', 'true');
+            valid = false;
+        } else {
+            correoError.style.display = 'none';
+            correo.removeAttribute('aria-invalid');
+        }
+        if (!valid) {
+            event.preventDefault();
+        }
+    });
+    </script>
+</body>
+</html>

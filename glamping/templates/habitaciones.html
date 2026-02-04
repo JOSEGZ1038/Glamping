@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habitaciones - Sistema Glamping</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/table.css') }}">
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <a href="/perfil" class="header-link">Mi Perfil</a>
+        <a href="/logout" class="header-link">Cerrar Sesión</a>
+    </div>
+
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="/dashboard">Dashboard</a></li>
+                <li><a href="/roles">Roles</a></li>
+                <li><a href="/usuarios">Usuarios</a></li>
+                <li><a href="/habitaciones" class="active">Habitaciones</a></li>
+                <li><a href="/tipohabitacion">Tipo Habitación</a></li>
+                <li><a href="/servicio">Servicios</a></li>
+                <li><a href="/paquete">Paquetes</a></li>
+                <li><a href="/cliente">Clientes</a></li>
+                <li><a href="/reservas">Reservas</a></li>
+                <li><a href="/hospedaje">Hospedaje</a></li>
+            </ul>
+        </aside>
+
+        <!-- Contenido principal -->
+        <main class="content">
+                        <div class="content-header">
+                                <h1 class="page-title">Habitaciones</h1>
+                        </div>
+
+                        <!-- Mensajes flash -->
+                        {% with messages = get_flashed_messages(with_categories=true) %}
+                            {% if messages %}
+                                <div class="flash-messages">
+                                    {% for category, message in messages %}
+                                        <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endwith %}
+
+            <div class="table-container">
+                <div class="table-header">
+                    <div class="search-box">
+                        <input type="text" id="searchInput" placeholder="Buscar...">
+                        <span class="search-icon">🔍</span>
+                    </div>
+                    <a href="/edit_habitaciones/0" class="btn-create">
+                        <span class="icon">➕</span>
+                        Nueva Habitación
+                    </a>
+                </div>
+
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Habitación</th>
+                            <th>Nro. Habitación</th>
+                            <th>Tipo Habit</th>
+                            <th>Precio</th>
+                            <th>Estado</th>
+                            <th>Operaciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for data in datas %}
+                        <tr>
+                            <td>H{{data.0}}</td>
+                            <td>{{data.1}}</td>
+                            <td>{% if data.2 == 1 %}Simple{% elif data.2 == 2 %}Doble{% else %}Cuádruple{% endif %}</td>
+                            <td>${{data.2 * 100000}}</td>
+                            <td>
+                                {% if data.3 == 'Disponible' %}
+                                <span class="badge badge-active">Disponible</span>
+                                {% else %}
+                                <span class="badge badge-inactive">No Disponible</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="operations">
+                                    <a href="#" class="icon-btn icon-image" title="Ver imagen">📷</a>
+                                    <a href="/edit_habitaciones/{{data.0}}" class="icon-btn icon-edit" title="Editar">✏️</a>
+                                    <a href="/delete_habitaciones/{{data.0}}" class="icon-btn icon-check" title="Confirmar" onclick="return confirm('¿Está seguro de eliminar esta habitación?')">✓</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Búsqueda en tiempo real
+        document.getElementById('searchInput').addEventListener('keyup', function() {
+            const searchValue = this.value.toLowerCase();
+            const rows = document.querySelectorAll('.data-table tbody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchValue) ? '' : 'none';
+            });
+        });
+    </script>
+</body>
+</html>

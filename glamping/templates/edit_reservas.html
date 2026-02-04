@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if datas %}Editar{% else %}Crear{% endif %} Reserva - Sistema Glamping</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <a href="/perfil" class="header-link">Mi Perfil</a>
+        <a href="/logout" class="header-link">Cerrar Sesión</a>
+    </div>
+
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="/dashboard">Dashboard</a></li>
+                <li><a href="/roles">Roles</a></li>
+                <li><a href="/usuarios">Usuarios</a></li>
+                <li><a href="/habitaciones">Habitaciones</a></li>
+                <li><a href="/servicio">Servicios</a></li>
+                <li><a href="/paquete">Paquetes</a></li>
+                <li><a href="/cliente">Clientes</a></li>
+                <li><a href="/reservas" class="active">Reservas</a></li>
+                <li><a href="/hospedaje">Hospedaje</a></li>
+            </ul>
+        </aside>
+
+        <!-- Contenido principal -->
+        <main class="content">
+            <div class="form-container">
+                <h1 class="form-title">{% if datas %}Editar{% else %}Crear{% endif %} Reserva</h1>
+
+                <!-- Flash messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                  {% if messages %}
+                    <div class="flash-messages">
+                      {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                {% endwith %}
+
+                <form id="reservasForm" action="{% if datas %}/update_reservas/{{datas.0}}{% else %}/add_reservas{% endif %}" method="post" novalidate>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="idcliente">Cliente</label>
+                            <input type="number" id="idcliente" name="idcliente" value="{% if datas %}{{datas.1}}{% endif %}" placeholder="ID del Cliente" required aria-required="true" autofocus>
+                            <div class="invalid-feedback" id="idclienteError" style="display:none;color:#d9534f;">Ingrese el ID del cliente.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="idtrabajador">Trabajador</label>
+                            <input type="number" id="idtrabajador" name="idtrabajador" value="{% if datas %}{{datas.2}}{% endif %}" placeholder="ID del Trabajador" required aria-required="true">
+                            <div class="invalid-feedback" id="idtrabajadorError" style="display:none;color:#d9534f;">Ingrese el ID del trabajador.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="idpaquete">Paquete</label>
+                            <input type="number" id="idpaquete" name="idpaquete" value="{% if datas %}{{datas.3}}{% endif %}" placeholder="ID del Paquete" required aria-required="true">
+                            <div class="invalid-feedback" id="idpaqueteError" style="display:none;color:#d9534f;">Ingrese el ID del paquete.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fechareserva">Fecha de Reserva</label>
+                            <input type="date" id="fechareserva" name="fechareserva" value="{% if datas %}{{datas.4}}{% endif %}" required aria-required="true">
+                            <div class="invalid-feedback" id="fechareservaError" style="display:none;color:#d9534f;">Seleccione la fecha de reserva.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fechaingreso">Fecha de Ingreso</label>
+                            <input type="date" id="fechaingreso" name="fechaingreso" value="{% if datas %}{{datas.5}}{% endif %}" required aria-required="true">
+                            <div class="invalid-feedback" id="fechaingresoError" style="display:none;color:#d9534f;">Seleccione la fecha de ingreso.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fechasalida">Fecha de Salida</label>
+                            <input type="date" id="fechasalida" name="fechasalida" value="{% if datas %}{{datas.6}}{% endif %}" required aria-required="true">
+                            <div class="invalid-feedback" id="fechasalidaError" style="display:none;color:#d9534f;">Seleccione la fecha de salida.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="idfactura">ID Factura</label>
+                            <input type="number" id="idfactura" name="idfactura" value="{% if datas %}{{datas.7}}{% endif %}" placeholder="ID de la Factura">
+                        </div>
+                    </div>
+
+                    <div class="form-buttons">
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                        <a href="/reservas" class="btn btn-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+            <script>
+            document.getElementById('reservasForm').addEventListener('submit', function(event) {
+                let valid = true;
+                // Validación idcliente
+                const idcliente = document.getElementById('idcliente');
+                const idclienteError = document.getElementById('idclienteError');
+                if (!idcliente.value || isNaN(idcliente.value) || parseInt(idcliente.value) <= 0) {
+                    idclienteError.style.display = 'block';
+                    idcliente.setAttribute('aria-invalid', 'true');
+                    valid = false;
+                } else {
+                    idclienteError.style.display = 'none';
+                    idcliente.removeAttribute('aria-invalid');
+                }
+                // Validación idtrabajador
+                const idtrabajador = document.getElementById('idtrabajador');
+                const idtrabajadorError = document.getElementById('idtrabajadorError');
+                if (!idtrabajador.value || isNaN(idtrabajador.value) || parseInt(idtrabajador.value) <= 0) {
+                    idtrabajadorError.style.display = 'block';
+                    idtrabajador.setAttribute('aria-invalid', 'true');
+                    valid = false;
+                } else {
+                    idtrabajadorError.style.display = 'none';
+                    idtrabajador.removeAttribute('aria-invalid');
+                }
+                // Validación idpaquete
+                const idpaquete = document.getElementById('idpaquete');
+                const idpaqueteError = document.getElementById('idpaqueteError');
+                if (!idpaquete.value || isNaN(idpaquete.value) || parseInt(idpaquete.value) <= 0) {
+                    idpaqueteError.style.display = 'block';
+                    idpaquete.setAttribute('aria-invalid', 'true');
+                    valid = false;
+                } else {
+                    idpaqueteError.style.display = 'none';
+                    idpaquete.removeAttribute('aria-invalid');
+                }
+                // Validación fechareserva
+                const fechareserva = document.getElementById('fechareserva');
+                const fechareservaError = document.getElementById('fechareservaError');
+                if (!fechareserva.value) {
+                    fechareservaError.style.display = 'block';
+                    fechareserva.setAttribute('aria-invalid', 'true');
+                    valid = false;
+                } else {
+                    fechareservaError.style.display = 'none';
+                    fechareserva.removeAttribute('aria-invalid');
+                }
+                // Validación fechaingreso
+                const fechaingreso = document.getElementById('fechaingreso');
+                const fechaingresoError = document.getElementById('fechaingresoError');
+                if (!fechaingreso.value) {
+                    fechaingresoError.style.display = 'block';
+                    fechaingreso.setAttribute('aria-invalid', 'true');
+                    valid = false;
+                } else {
+                    fechaingresoError.style.display = 'none';
+                    fechaingreso.removeAttribute('aria-invalid');
+                }
+                // Validación fechasalida
+                const fechasalida = document.getElementById('fechasalida');
+                const fechasalidaError = document.getElementById('fechasalidaError');
+                if (!fechasalida.value) {
+                    fechasalidaError.style.display = 'block';
+                    fechasalida.setAttribute('aria-invalid', 'true');
+                    valid = false;
+                } else {
+                    fechasalidaError.style.display = 'none';
+                    fechasalida.removeAttribute('aria-invalid');
+                }
+                if (!valid) {
+                    event.preventDefault();
+                }
+            });
+            </script>
+        </main>
+    </div>
+</body>
+</html>

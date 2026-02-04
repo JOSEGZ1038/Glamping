@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restablecer Contraseña - Sistema Glamping</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body>
+    <div class="auth-container">
+        <!-- Mensajes flash -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-messages">
+              {% for category, message in messages %}
+                <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+        <form class="auth-form" id="restablecerForm" method="POST" action="/restablecer_contrasena" novalidate>
+            <div class="form-group">
+                <label for="contrasena">Contraseña</label>
+                <input type="password" id="contrasena" name="contrasena" required aria-required="true" autofocus>
+                <div class="invalid-feedback" id="contrasenaError" style="display:none;color:#d9534f;">Ingrese una contraseña.</div>
+            </div>
+            <div class="form-group">
+                <label for="confirmar_contrasena">Confirmación Contraseña</label>
+                <input type="password" id="confirmar_contrasena" name="confirmar_contrasena" required aria-required="true">
+                <div class="invalid-feedback" id="confirmarContrasenaError" style="display:none;color:#d9534f;">Las contraseñas no coinciden.</div>
+            </div>
+            <div class="button-group">
+                <button type="submit" class="btn btn-primary">Restablecer</button>
+                <a href="/login" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+    <script>
+    document.getElementById('restablecerForm').addEventListener('submit', function(event) {
+        let valid = true;
+        const contrasena = document.getElementById('contrasena');
+        const contrasenaError = document.getElementById('contrasenaError');
+        if (!contrasena.value) {
+            contrasenaError.style.display = 'block';
+            contrasena.setAttribute('aria-invalid', 'true');
+            valid = false;
+        } else {
+            contrasenaError.style.display = 'none';
+            contrasena.removeAttribute('aria-invalid');
+        }
+        const confirmarContrasena = document.getElementById('confirmar_contrasena');
+        const confirmarContrasenaError = document.getElementById('confirmarContrasenaError');
+        if (contrasena.value !== confirmarContrasena.value) {
+            confirmarContrasenaError.style.display = 'block';
+            confirmarContrasena.setAttribute('aria-invalid', 'true');
+            valid = false;
+        } else {
+            confirmarContrasenaError.style.display = 'none';
+            confirmarContrasena.removeAttribute('aria-invalid');
+        }
+        if (!valid) {
+            event.preventDefault();
+        }
+    });
+    </script>
+</body>
+</html>

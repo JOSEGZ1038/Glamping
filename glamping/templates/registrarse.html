@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrarse - Sistema Glamping</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/register.css') }}">
+</head>
+<body>
+    <div class="register-container">
+                <h1 class="register-title">Registro</h1>
+                <!-- Mensajes flash -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="flash-messages">
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+                <form class="register-form" id="registroForm" method="POST" action="/registrarse" novalidate>
+            <!-- Columna Izquierda -->
+            <div class="form-group">
+                <label for="tipoDocumento">Tipo de Documento</label>
+                <select id="tipoDocumento" name="tipoDocumento" required>
+                    <option value="">Seleccione...</option>
+                    <option value="CC">CC</option>
+                    <option value="CE">CE</option>
+                    <option value="PA">PA</option>
+                    <option value="TI">TI</option>
+                </select>
+                <div class="invalid-feedback" id="tipoDocumentoError" style="display:none;color:#d9534f;">Seleccione el tipo de documento.</div>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="correo">Correo</label>
+                <input type="email" id="correo" name="correo" required>
+                            <div class="invalid-feedback" id="correoError" style="display:none;color:#d9534f;">Ingrese un correo válido.</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="nroDocumento">Nro. Documento</label>
+                <input type="text" id="nroDocumento" name="nroDocumento" required>
+                            <div class="invalid-feedback" id="nroDocumentoError" style="display:none;color:#d9534f;">Ingrese el número de documento.</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="confirmacionCorreo">Confirmación de Correo</label>
+                <input type="email" id="confirmacionCorreo" name="confirmacionCorreo" required>
+                            <div class="invalid-feedback" id="confirmacionCorreoError" style="display:none;color:#d9534f;">Los correos no coinciden.</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="nombres">Nombres</label>
+                <input type="text" id="nombres" name="nombres" required>
+                            <div class="invalid-feedback" id="nombresError" style="display:none;color:#d9534f;">Ingrese sus nombres.</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="contrasena">Contraseña</label>
+                <input type="password" id="contrasena" name="contrasena" required>
+                            <div class="invalid-feedback" id="contrasenaError" style="display:none;color:#d9534f;">Ingrese una contraseña.</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="apellidos">Apellidos</label>
+                <input type="text" id="apellidos" name="apellidos" required>
+                            <div class="invalid-feedback" id="apellidosError" style="display:none;color:#d9534f;">Ingrese sus apellidos.</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="confirmacionContrasena">Confirmación Contraseña</label>
+                <input type="password" id="confirmacionContrasena" name="confirmacionContrasena" required>
+                            <div class="invalid-feedback" id="confirmacionContrasenaError" style="display:none;color:#d9534f;">Las contraseñas no coinciden.</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="telefono">Teléfono</label>
+                <input type="tel" id="telefono" name="telefono" required>
+                            <div class="invalid-feedback" id="telefonoError" style="display:none;color:#d9534f;">Ingrese su teléfono.</div>
+            </div>
+            
+            <div class="form-group">
+                <!-- Espacio vacío para mantener el grid -->
+            </div>
+            
+            <div class="form-group">
+                <label for="direccion">Dirección</label>
+                <input type="text" id="direccion" name="direccion" required>
+                            <div class="invalid-feedback" id="direccionError" style="display:none;color:#d9534f;">Ingrese su dirección.</div>
+            </div>
+            
+            <div class="form-group">
+                <!-- Espacio vacío para mantener el grid -->
+            </div>
+            
+            <div class="form-group">
+                <label for="pais">País</label>
+                <input type="text" id="pais" name="pais" required>
+                            <div class="invalid-feedback" id="paisError" style="display:none;color:#d9534f;">Ingrese su país.</div>
+            </div>
+            
+            <div class="form-group">
+                <!-- Espacio vacío para mantener el grid -->
+            </div>
+            
+            <div class="form-group">
+                <label for="ciudad">Ciudad</label>
+                <input type="text" id="ciudad" name="ciudad" required>
+                            <div class="invalid-feedback" id="ciudadError" style="display:none;color:#d9534f;">Ingrese su ciudad.</div>
+            </div>
+            
+            <div class="form-group">
+                <!-- Espacio vacío para mantener el grid -->
+            </div>
+            
+            <div class="button-group">
+                <a href="/login" class="btn btn-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-primary">Guardar</button>
+            </div>
+        </form>
+        <script>
+        document.getElementById('registroForm').addEventListener('submit', function(event) {
+            let valid = true;
+            // Tipo de documento
+            const tipoDocumento = document.getElementById('tipoDocumento');
+            const tipoDocumentoError = document.getElementById('tipoDocumentoError');
+            if (!tipoDocumento.value) {
+                tipoDocumentoError.style.display = 'block';
+                tipoDocumento.setAttribute('aria-invalid', 'true');
+                valid = false;
+            } else {
+                tipoDocumentoError.style.display = 'none';
+                tipoDocumento.removeAttribute('aria-invalid');
+            }
+            // Correo
+            const correo = document.getElementById('correo');
+            const correoError = document.getElementById('correoError');
+            if (!correo.value.trim() || !correo.value.match(/^\S+@\S+\.\S+$/)) {
+                correoError.style.display = 'block';
+                correo.setAttribute('aria-invalid', 'true');
+                valid = false;
+            } else {
+                correoError.style.display = 'none';
+                correo.removeAttribute('aria-invalid');
+            }
+            // Confirmación correo
+            const confirmacionCorreo = document.getElementById('confirmacionCorreo');
+            const confirmacionCorreoError = document.getElementById('confirmacionCorreoError');
+            if (correo.value !== confirmacionCorreo.value) {
+                confirmacionCorreoError.style.display = 'block';
+                confirmacionCorreo.setAttribute('aria-invalid', 'true');
+                valid = false;
+            } else {
+                confirmacionCorreoError.style.display = 'none';
+                confirmacionCorreo.removeAttribute('aria-invalid');
+            }
+            // Nro Documento
+            const nroDocumento = document.getElementById('nroDocumento');
+            const nroDocumentoError = document.getElementById('nroDocumentoError');
+            if (!nroDocumento.value.trim()) {
+                nroDocumentoError.style.display = 'block';
+                nroDocumento.setAttribute('aria-invalid', 'true');
+                valid = false;
+            } else {
+                nroDocumentoError.style.display = 'none';
+                nroDocumento.removeAttribute('aria-invalid');
+            }
+            // Nombres
+            const nombres = document.getElementById('nombres');
+            const nombresError = document.getElementById('nombresError');
+            if (!nombres.value.trim()) {
+                nombresError.style.display = 'block';
+                nombres.setAttribute('aria-invalid', 'true');
+                valid = false;
+            } else {
+                nombresError.style.display = 'none';
+                nombres.removeAttribute('aria-invalid');
+            }
+            // Apellidos
+            const apellidos = document.getElementById('apellidos');
+            const apellidosError = document.getElementById('apellidosError');
+            if (!apellidos.value.trim()) {
+                apellidosError.style.display = 'block';
+                apellidos.setAttribute('aria-invalid', 'true');
+                valid = false;
+            } else {
+                apellidosError.style.display = 'none';
+                apellidos.removeAttribute('aria-invalid');
+            }
+            // Contraseña
+            const contrasena = document.getElementById('contrasena');
+            const contrasenaError = document.getElementById('contrasenaError');
+            if (!contrasena.value) {
+                contrasenaError.style.display = 'block';
+                contrasena.setAttribute('aria-invalid', 'true');
+                valid = false;
+            } else {
+                contrasenaError.style.display = 'none';
+                contrasena.removeAttribute('aria-invalid');
+            }
+            // Confirmación contraseña
+            const confirmacionContrasena = document.getElementById('confirmacionContrasena');
+            const confirmacionContrasenaError = document.getElementById('confirmacionContrasenaError');
+            if (contrasena.value !== confirmacionContrasena.value) {
+                confirmacionContrasenaError.style.display = 'block';
+                confirmacionContrasena.setAttribute('aria-invalid', 'true');
+                valid = false;
+            } else {
+                confirmacionContrasenaError.style.display = 'none';
+                confirmacionContrasena.removeAttribute('aria-invalid');
+            }
+            // Teléfono
+            const telefono = document.getElementById('telefono');
+            const telefonoError = document.getElementById('telefonoError');
+            if (!telefono.value.trim()) {
+                telefonoError.style.display = 'block';
+                telefono.setAttribute('aria-invalid', 'true');
+                valid = false;
+            } else {
+                telefonoError.style.display = 'none';
+                telefono.removeAttribute('aria-invalid');
+            }
+            // Dirección
+            const direccion = document.getElementById('direccion');
+            const direccionError = document.getElementById('direccionError');
+            if (!direccion.value.trim()) {
+                direccionError.style.display = 'block';
+                direccion.setAttribute('aria-invalid', 'true');
+                valid = false;
+            } else {
+                direccionError.style.display = 'none';
+                direccion.removeAttribute('aria-invalid');
+            }
+            // País
+            const pais = document.getElementById('pais');
+            const paisError = document.getElementById('paisError');
+            if (!pais.value.trim()) {
+                paisError.style.display = 'block';
+                pais.setAttribute('aria-invalid', 'true');
+                valid = false;
+            } else {
+                paisError.style.display = 'none';
+                pais.removeAttribute('aria-invalid');
+            }
+            // Ciudad
+            const ciudad = document.getElementById('ciudad');
+            const ciudadError = document.getElementById('ciudadError');
+            if (!ciudad.value.trim()) {
+                ciudadError.style.display = 'block';
+                ciudad.setAttribute('aria-invalid', 'true');
+                valid = false;
+            } else {
+                ciudadError.style.display = 'none';
+                ciudad.removeAttribute('aria-invalid');
+            }
+            if (!valid) {
+                event.preventDefault();
+            }
+        });
+        </script>
+    </div>
+</body>
+</html>

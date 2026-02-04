@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if data %}Editar{% else %}Crear{% endif %} Paquete Habitaciones - Sistema Glamping</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <a href="/perfil" class="header-link">Mi Perfil</a>
+        <a href="/logout" class="header-link">Cerrar Sesión</a>
+    </div>
+
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="/dashboard">Dashboard</a></li>
+                <li><a href="/roles">Roles</a></li>
+                <li><a href="/usuarios">Usuarios</a></li>
+                <li><a href="/habitaciones">Habitaciones</a></li>
+                <li><a href="/servicio">Servicios</a></li>
+                <li><a href="/paquete" class="active">Paquetes</a></li>
+                <li><a href="/cliente">Clientes</a></li>
+                <li><a href="/reservas">Reservas</a></li>
+                <li><a href="/hospedaje">Hospedaje</a></li>
+            </ul>
+        </aside>
+
+        <!-- Contenido principal -->
+        <main class="content">
+            <div class="form-container">
+                <h1 class="form-title">{% if data %}Editar{% else %}Crear{% endif %} Paquete Habitaciones</h1>
+
+                <!-- Flash messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                  {% if messages %}
+                    <div class="flash-messages">
+                      {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                {% endwith %}
+
+                <form id="paqueteHabitacionesForm" action="{% if data %}/update_paquetehabitaciones/{{data.0}}{% else %}/add_paquetehabitaciones{% endif %}" method="post" novalidate>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="idPaquete">Paquete</label>
+                            <input type="number" id="idPaquete" name="idPaquete" value="{% if data %}{{data.1}}{% endif %}" placeholder="ID del Paquete" required aria-required="true" autofocus>
+                            <div class="invalid-feedback" id="idPaqueteError" style="display:none;color:#d9534f;">Ingrese el ID del paquete.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="idHabitaciones">Habitación</label>
+                            <input type="number" id="idHabitaciones" name="idHabitaciones" value="{% if data %}{{data.2}}{% endif %}" placeholder="ID de la Habitación" required aria-required="true">
+                            <div class="invalid-feedback" id="idHabitacionesError" style="display:none;color:#d9534f;">Ingrese el ID de la habitación.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="estado">Estado</label>
+                            <select id="estado" name="estado" required aria-required="true">
+                                <option value="Activo" {% if data and data.3 == 'Activo' %}selected{% endif %}>Activo</option>
+                                <option value="Inactivo" {% if data and data.3 == 'Inactivo' %}selected{% endif %}>Inactivo</option>
+                            </select>
+                            <div class="invalid-feedback" id="estadoError" style="display:none;color:#d9534f;">Seleccione el estado.</div>
+                        </div>
+
+                        <input type="hidden" name="idUsuario" value="{% if data %}{{data.4}}{% else %}1{% endif %}">
+                    </div>
+
+                    <div class="form-buttons">
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                        <a href="/paquetehabitaciones" class="btn btn-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+            <script>
+            document.getElementById('paqueteHabitacionesForm').addEventListener('submit', function(event) {
+                let valid = true;
+                // Validación ID Paquete
+                const idPaquete = document.getElementById('idPaquete');
+                const idPaqueteError = document.getElementById('idPaqueteError');
+                if (!idPaquete.value || isNaN(idPaquete.value) || parseInt(idPaquete.value) <= 0) {
+                    idPaqueteError.style.display = 'block';
+                    idPaquete.setAttribute('aria-invalid', 'true');
+                    valid = false;
+                } else {
+                    idPaqueteError.style.display = 'none';
+                    idPaquete.removeAttribute('aria-invalid');
+                }
+                // Validación ID Habitaciones
+                const idHabitaciones = document.getElementById('idHabitaciones');
+                const idHabitacionesError = document.getElementById('idHabitacionesError');
+                if (!idHabitaciones.value || isNaN(idHabitaciones.value) || parseInt(idHabitaciones.value) <= 0) {
+                    idHabitacionesError.style.display = 'block';
+                    idHabitaciones.setAttribute('aria-invalid', 'true');
+                    valid = false;
+                } else {
+                    idHabitacionesError.style.display = 'none';
+                    idHabitaciones.removeAttribute('aria-invalid');
+                }
+                // Validación Estado
+                const estado = document.getElementById('estado');
+                const estadoError = document.getElementById('estadoError');
+                if (!estado.value) {
+                    estadoError.style.display = 'block';
+                    estado.setAttribute('aria-invalid', 'true');
+                    valid = false;
+                } else {
+                    estadoError.style.display = 'none';
+                    estado.removeAttribute('aria-invalid');
+                }
+                if (!valid) {
+                    event.preventDefault();
+                }
+            });
+            </script>
+        </main>
+    </div>
+</body>
+</html>

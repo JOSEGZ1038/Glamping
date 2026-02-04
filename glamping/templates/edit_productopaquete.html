@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if datas %}Editar{% else %}Crear{% endif %} Producto Paquete - Sistema Glamping</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <a href="/perfil" class="header-link">Mi Perfil</a>
+        <a href="/logout" class="header-link">Cerrar Sesión</a>
+    </div>
+
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="/dashboard">Dashboard</a></li>
+                <li><a href="/roles">Roles</a></li>
+                <li><a href="/usuarios">Usuarios</a></li>
+                <li><a href="/habitaciones">Habitaciones</a></li>
+                <li><a href="/servicio">Servicios</a></li>
+                <li><a href="/paquete" class="active">Paquetes</a></li>
+                <li><a href="/cliente">Clientes</a></li>
+                <li><a href="/reservas">Reservas</a></li>
+                <li><a href="/hospedaje">Hospedaje</a></li>
+            </ul>
+        </aside>
+
+        <!-- Contenido principal -->
+        <main class="content">
+            <div class="form-container">
+                <h1 class="form-title">{% if datas %}Editar{% else %}Crear{% endif %} Producto Paquete</h1>
+
+                <!-- Flash messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                  {% if messages %}
+                    <div class="flash-messages">
+                      {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                {% endwith %}
+
+                <form id="productoPaqueteForm" action="{% if datas %}/update_productopaquete/{{datas.0}}{% else %}/add_productopaquete{% endif %}" method="post" novalidate>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="idpaquete">Paquete</label>
+                            <input type="number" id="idpaquete" name="idpaquete" value="{% if datas %}{{datas.1}}{% endif %}" placeholder="ID del Paquete" required aria-required="true" autofocus>
+                            <div class="invalid-feedback" id="idpaqueteError" style="display:none;color:#d9534f;">Ingrese el ID del paquete.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="idproducto">Producto</label>
+                            <input type="number" id="idproducto" name="idproducto" value="{% if datas %}{{datas.2}}{% endif %}" placeholder="ID del Producto" required aria-required="true">
+                            <div class="invalid-feedback" id="idproductoError" style="display:none;color:#d9534f;">Ingrese el ID del producto.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cantidad">Cantidad</label>
+                            <input type="number" id="cantidad" name="cantidad" value="{% if datas %}{{datas.3}}{% endif %}" placeholder="0" min="1" required aria-required="true">
+                            <div class="invalid-feedback" id="cantidadError" style="display:none;color:#d9534f;">Ingrese la cantidad (mínimo 1).</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="subtotal">Subtotal</label>
+                            <input type="number" id="subtotal" name="subtotal" step="0.01" value="{% if datas %}{{datas.4}}{% endif %}" placeholder="0.00" required aria-required="true">
+                            <div class="invalid-feedback" id="subtotalError" style="display:none;color:#d9534f;">Ingrese un subtotal válido mayor a 0.</div>
+                        </div>
+                    </div>
+
+                    <div class="form-buttons">
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                        <a href="/productopaquete" class="btn btn-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+            <script>
+            document.getElementById('productoPaqueteForm').addEventListener('submit', function(event) {
+                let valid = true;
+                // Validación idpaquete
+                const idpaquete = document.getElementById('idpaquete');
+                const idpaqueteError = document.getElementById('idpaqueteError');
+                if (!idpaquete.value || isNaN(idpaquete.value) || parseInt(idpaquete.value) <= 0) {
+                    idpaqueteError.style.display = 'block';
+                    idpaquete.setAttribute('aria-invalid', 'true');
+                    valid = false;
+                } else {
+                    idpaqueteError.style.display = 'none';
+                    idpaquete.removeAttribute('aria-invalid');
+                }
+                // Validación idproducto
+                const idproducto = document.getElementById('idproducto');
+                const idproductoError = document.getElementById('idproductoError');
+                if (!idproducto.value || isNaN(idproducto.value) || parseInt(idproducto.value) <= 0) {
+                    idproductoError.style.display = 'block';
+                    idproducto.setAttribute('aria-invalid', 'true');
+                    valid = false;
+                } else {
+                    idproductoError.style.display = 'none';
+                    idproducto.removeAttribute('aria-invalid');
+                }
+                // Validación cantidad
+                const cantidad = document.getElementById('cantidad');
+                const cantidadError = document.getElementById('cantidadError');
+                if (!cantidad.value || isNaN(cantidad.value) || parseInt(cantidad.value) < 1) {
+                    cantidadError.style.display = 'block';
+                    cantidad.setAttribute('aria-invalid', 'true');
+                    valid = false;
+                } else {
+                    cantidadError.style.display = 'none';
+                    cantidad.removeAttribute('aria-invalid');
+                }
+                // Validación subtotal
+                const subtotal = document.getElementById('subtotal');
+                const subtotalError = document.getElementById('subtotalError');
+                if (!subtotal.value || isNaN(subtotal.value) || parseFloat(subtotal.value) <= 0) {
+                    subtotalError.style.display = 'block';
+                    subtotal.setAttribute('aria-invalid', 'true');
+                    valid = false;
+                } else {
+                    subtotalError.style.display = 'none';
+                    subtotal.removeAttribute('aria-invalid');
+                }
+                if (!valid) {
+                    event.preventDefault();
+                }
+            });
+            </script>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glamping Paradise - Experiencia de Lujo en la Naturaleza</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <h1>🏕️ Glamping Paradise</h1>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#inicio">Inicio</a></li>
+                <li><a href="#sobre-nosotros">Nosotros</a></li>
+                <li><a href="#servicios">Servicios</a></li>
+                <li><a href="#contacto">Contacto</a></li>
+                <li><a href="/login" class="btn-login">Ingresar</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="inicio" class="hero">
+                <!-- Mensajes flash -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="flash-messages" style="max-width:600px;margin:20px auto;">
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1 class="hero-title">Vive la Experiencia de Glamping</h1>
+            <p class="hero-subtitle">Lujo y confort en medio de la naturaleza</p>
+            <div class="hero-buttons">
+                <a href="#habitaciones" class="btn-primary">Explorar Habitaciones</a>
+                <a href="#contacto" class="btn-secondary">Hacer Reserva</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="sobre-nosotros" class="about">
+        <div class="container">
+            <div class="about-content">
+                <div class="about-text">
+                    <h2 class="section-title">Sobre Nosotros</h2>
+                    <p>Glamping Paradise ofrece una experiencia única que combina la aventura de acampar con el lujo de un hotel boutique. Nuestras instalaciones están diseñadas para proporcionar el máximo confort mientras te conectas con la naturaleza.</p>
+                    <p>Ubicados en un entorno natural privilegiado, ofrecemos habitaciones de lujo, servicios premium y experiencias inolvidables para nuestros huéspedes.</p>
+                    <div class="features">
+                        <div class="feature-item">
+                            <span class="feature-icon">🌟</span>
+                            <h3>Servicio Premium</h3>
+                            <p>Atención personalizada las 24 horas</p>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-icon">🏞️</span>
+                            <h3>Ubicación Única</h3>
+                            <p>Rodeado de naturaleza virgen</p>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-icon">✨</span>
+                            <h3>Experiencias</h3>
+                            <p>Actividades y tours exclusivos</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="about-image">
+                    <img src="https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=600" alt="Glamping">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="servicios" class="services">
+        <div class="container">
+            <h2 class="section-title">Servicios Incluidos</h2>
+            <div class="services-grid">
+                <div class="service-card">
+                    <span class="service-icon">🍴</span>
+                    <h3>Restaurante</h3>
+                    <p>Comida gourmet con ingredientes locales</p>
+                </div>
+                <div class="service-card">
+                    <span class="service-icon">💆</span>
+                    <h3>Spa & Wellness</h3>
+                    <p>Tratamientos relajantes y terapéuticos</p>
+                </div>
+                <div class="service-card">
+                    <span class="service-icon">🚴</span>
+                    <h3>Actividades</h3>
+                    <p>Senderismo, ciclismo y más</p>
+                </div>
+                <div class="service-card">
+                    <span class="service-icon">🎯</span>
+                    <h3>Tours Guiados</h3>
+                    <p>Explora la naturaleza con expertos</p>
+                </div>
+                <div class="service-card">
+                    <span class="service-icon">🔥</span>
+                    <h3>Fogatas Nocturnas</h3>
+                    <p>Noches mágicas bajo las estrellas</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Contact Section -->
+    <section id="contacto" class="contact">
+        <div class="container">
+            <h2 class="section-title">Contacto y Reservas</h2>
+            <div class="contact-content">
+                <div class="contact-info">
+                    <h3>Información de Contacto</h3>
+                    <div class="contact-item">
+                        <span class="contact-icon">📍</span>
+                        <div>
+                            <h4>Dirección</h4>
+                            <p>Km 45 Vía Rural, Reserva Natural<br>Ciudad, País</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <span class="contact-icon">📞</span>
+                        <div>
+                            <h4>Teléfono</h4>
+                            <p>+57 123 456 7890</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <span class="contact-icon">✉️</span>
+                        <div>
+                            <h4>Email</h4>
+                            <p>reservas@glampingparadise.com</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <span class="contact-icon">⏰</span>
+                        <div>
+                            <h4>Horario</h4>
+                            <p>Check-in: 3:00 PM<br>Check-out: 12:00 PM</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="contact-form">
+                    <h3>Solicitar Reserva</h3>
+                    <form id="reservationForm" novalidate>
+                        <div class="form-group">
+                            <input type="text" id="nombre" placeholder="Nombre completo" required aria-required="true" autofocus>
+                            <div class="invalid-feedback" id="nombreError" style="display:none;color:#d9534f;">Ingrese su nombre completo.</div>
+                        </div>
+                        <div class="form-group">
+                            <input type="email" id="email" placeholder="Email" required aria-required="true">
+                            <div class="invalid-feedback" id="emailError" style="display:none;color:#d9534f;">Ingrese un email válido.</div>
+                        </div>
+                        <div class="form-group">
+                            <input type="tel" id="telefono" placeholder="Teléfono" required aria-required="true">
+                            <div class="invalid-feedback" id="telefonoError" style="display:none;color:#d9534f;">Ingrese su teléfono.</div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <input type="date" id="fechaEntrada" placeholder="Fecha entrada" required aria-required="true">
+                                <div class="invalid-feedback" id="fechaEntradaError" style="display:none;color:#d9534f;">Seleccione la fecha de entrada.</div>
+                            </div>
+                            <div class="form-group">
+                                <input type="date" id="fechaSalida" placeholder="Fecha salida" required aria-required="true">
+                                <div class="invalid-feedback" id="fechaSalidaError" style="display:none;color:#d9534f;">Seleccione la fecha de salida.</div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <select id="habitacion" required aria-required="true">
+                                <option value="">Seleccionar habitación</option>
+                                <option value="deluxe">Tienda Deluxe</option>
+                                <option value="premium">Cabaña Premium</option>
+                                <option value="suite">Suite Glamping</option>
+                            </select>
+                            <div class="invalid-feedback" id="habitacionError" style="display:none;color:#d9534f;">Seleccione una habitación.</div>
+                        </div>
+                        <div class="form-group">
+                            <textarea id="comentarios" placeholder="Comentarios adicionales" rows="4"></textarea>
+                        </div>
+                        <button type="submit" class="btn-submit">Enviar Solicitud</button>
+                    </form>
+                    <script>
+                    document.getElementById('reservationForm').addEventListener('submit', function(event) {
+                        let valid = true;
+                        // Nombre
+                        const nombre = document.getElementById('nombre');
+                        const nombreError = document.getElementById('nombreError');
+                        if (!nombre.value.trim()) {
+                            nombreError.style.display = 'block';
+                            nombre.setAttribute('aria-invalid', 'true');
+                            valid = false;
+                        } else {
+                            nombreError.style.display = 'none';
+                            nombre.removeAttribute('aria-invalid');
+                        }
+                        // Email
+                        const email = document.getElementById('email');
+                        const emailError = document.getElementById('emailError');
+                        if (!email.value.trim() || !email.value.match(/^\S+@\S+\.\S+$/)) {
+                            emailError.style.display = 'block';
+                            email.setAttribute('aria-invalid', 'true');
+                            valid = false;
+                        } else {
+                            emailError.style.display = 'none';
+                            email.removeAttribute('aria-invalid');
+                        }
+                        // Teléfono
+                        const telefono = document.getElementById('telefono');
+                        const telefonoError = document.getElementById('telefonoError');
+                        if (!telefono.value.trim()) {
+                            telefonoError.style.display = 'block';
+                            telefono.setAttribute('aria-invalid', 'true');
+                            valid = false;
+                        } else {
+                            telefonoError.style.display = 'none';
+                            telefono.removeAttribute('aria-invalid');
+                        }
+                        // Fecha entrada
+                        const fechaEntrada = document.getElementById('fechaEntrada');
+                        const fechaEntradaError = document.getElementById('fechaEntradaError');
+                        if (!fechaEntrada.value) {
+                            fechaEntradaError.style.display = 'block';
+                            fechaEntrada.setAttribute('aria-invalid', 'true');
+                            valid = false;
+                        } else {
+                            fechaEntradaError.style.display = 'none';
+                            fechaEntrada.removeAttribute('aria-invalid');
+                        }
+                        // Fecha salida
+                        const fechaSalida = document.getElementById('fechaSalida');
+                        const fechaSalidaError = document.getElementById('fechaSalidaError');
+                        if (!fechaSalida.value) {
+                            fechaSalidaError.style.display = 'block';
+                            fechaSalida.setAttribute('aria-invalid', 'true');
+                            valid = false;
+                        } else {
+                            fechaSalidaError.style.display = 'none';
+                            fechaSalida.removeAttribute('aria-invalid');
+                        }
+                        // Habitación
+                        const habitacion = document.getElementById('habitacion');
+                        const habitacionError = document.getElementById('habitacionError');
+                        if (!habitacion.value) {
+                            habitacionError.style.display = 'block';
+                            habitacion.setAttribute('aria-invalid', 'true');
+                            valid = false;
+                        } else {
+                            habitacionError.style.display = 'none';
+                            habitacion.removeAttribute('aria-invalid');
+                        }
+                        if (!valid) {
+                            event.preventDefault();
+                        }
+                    });
+                    </script>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Glamping Paradise</h3>
+                    <p>Tu escape perfecto a la naturaleza con todo el lujo que mereces.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Enlaces Rápidos</h4>
+                    <ul>
+                        <li><a href="#inicio">Inicio</a></li>
+                        <li><a href="#habitaciones">Habitaciones</a></li>
+                        <li><a href="#paquetes">Paquetes</a></li>
+                        <li><a href="/login">Acceso Staff</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Síguenos</h4>
+                    <div class="social-links">
+                        <a href="#">Facebook</a>
+                        <a href="#">Instagram</a>
+                        <a href="#">Twitter</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Glamping Paradise. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/landing.js') }}"></script>
+</body>
+</html>

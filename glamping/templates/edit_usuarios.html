@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if datas %}Editar{% else %}Crear{% endif %} Usuario - Sistema Glamping</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <a href="/perfil" class="header-link">Mi Perfil</a>
+        <a href="/logout" class="header-link">Cerrar Sesión</a>
+    </div>
+
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="/dashboard">Dashboard</a></li>
+                <li><a href="/roles">Roles</a></li>
+                <li><a href="/usuarios" class="active">Usuarios</a></li>
+                <li><a href="/habitaciones">Habitaciones</a></li>
+                <li><a href="/servicio">Servicios</a></li>
+                <li><a href="/paquete">Paquetes</a></li>
+                <li><a href="/cliente">Clientes</a></li>
+                <li><a href="/reservas">Reservas</a></li>
+                <li><a href="/hospedaje">Hospedaje</a></li>
+            </ul>
+        </aside>
+
+        <!-- Contenido principal -->
+        <main class="content">
+            <div class="form-container">
+                <h1 class="form-title">Registrar Usuario</h1>
+
+                <!-- Mensajes flash -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                  {% if messages %}
+                    <div class="flash-messages">
+                      {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                {% endwith %}
+
+                <form id="usuarioForm" action="{% if datas %}/update_usuarios/{{datas.0}}{% else %}/add_usuarios{% endif %}" method="post" novalidate>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="correo">Correo</label>
+                            <input type="email" id="correo" name="usuario" value="{% if datas %}{{datas.2}}{% endif %}" required aria-required="true" autofocus>
+                            <div class="invalid-feedback" id="correoError" style="display:none;color:#d9534f;">Ingrese un correo válido.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="confirmacionCorreo">Confirmación de Correo</label>
+                            <input type="email" id="confirmacionCorreo" name="confirmacionCorreo" value="{% if datas %}{{datas.2}}{% endif %}" required aria-required="true">
+                            <div class="invalid-feedback" id="confirmacionCorreoError" style="display:none;color:#d9534f;">Los correos no coinciden.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="contrasena">Contraseña</label>
+                            <input type="password" id="contrasena" name="contrasena" required aria-required="true">
+                            <div class="invalid-feedback" id="contrasenaError" style="display:none;color:#d9534f;">Ingrese una contraseña.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="confirmacionContrasena">Confirmación Contraseña</label>
+                            <input type="password" id="confirmacionContrasena" name="confirmacionContrasena" required aria-required="true">
+                            <div class="invalid-feedback" id="confirmacionContrasenaError" style="display:none;color:#d9534f;">Las contraseñas no coinciden.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="rol">Rol</label>
+                            <select id="rol" name="idPersona" required aria-required="true">
+                                <option value="">Seleccione...</option>
+                                <option value="1" {% if datas and datas.1 == 1 %}selected{% endif %}>Cliente</option>
+                                <option value="2" {% if datas and datas.1 == 2 %}selected{% endif %}>Admin</option>
+                            </select>
+                            <div class="invalid-feedback" id="rolError" style="display:none;color:#d9534f;">Seleccione un rol.</div>
+                        </div>
+                    </div>
+
+                    <input type="hidden" name="estado" value="{% if datas %}{{datas.4}}{% else %}Activo{% endif %}">
+
+                    <div class="form-buttons">
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                        <a href="/usuarios" class="btn btn-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+            <script>
+            document.getElementById('usuarioForm').addEventListener('submit', function(event) {
+                let valid = true;
+                // Validación correo
+                const correo = document.getElementById('correo');
+                const correoError = document.getElementById('correoError');
+                const correoVal = correo.value.trim();
+                if (!correoVal || !correoVal.match(/^\S+@\S+\.\S+$/)) {
+                    correoError.style.display = 'block';
+                    correo.setAttribute('aria-invalid', 'true');
+                    valid = false;
+                } else {
+                    correoError.style.display = 'none';
+                    correo.removeAttribute('aria-invalid');
+                }
+                // Confirmación correo
+                const confirmacionCorreo = document.getElementById('confirmacionCorreo');
+                const confirmacionCorreoError = document.getElementById('confirmacionCorreoError');
+                if (correo.value !== confirmacionCorreo.value) {
+                    confirmacionCorreoError.style.display = 'block';
+                    confirmacionCorreo.setAttribute('aria-invalid', 'true');
+                    valid = false;
+                } else {
+                    confirmacionCorreoError.style.display = 'none';
+                    confirmacionCorreo.removeAttribute('aria-invalid');
+                }
+                // Contraseña
+                const contrasena = document.getElementById('contrasena');
+                const contrasenaError = document.getElementById('contrasenaError');
+                if (!contrasena.value) {
+                    contrasenaError.style.display = 'block';
+                    contrasena.setAttribute('aria-invalid', 'true');
+                    valid = false;
+                } else {
+                    contrasenaError.style.display = 'none';
+                    contrasena.removeAttribute('aria-invalid');
+                }
+                // Confirmación contraseña
+                const confirmacionContrasena = document.getElementById('confirmacionContrasena');
+                const confirmacionContrasenaError = document.getElementById('confirmacionContrasenaError');
+                if (contrasena.value !== confirmacionContrasena.value) {
+                    confirmacionContrasenaError.style.display = 'block';
+                    confirmacionContrasena.setAttribute('aria-invalid', 'true');
+                    valid = false;
+                } else {
+                    confirmacionContrasenaError.style.display = 'none';
+                    confirmacionContrasena.removeAttribute('aria-invalid');
+                }
+                // Rol
+                const rol = document.getElementById('rol');
+                const rolError = document.getElementById('rolError');
+                if (!rol.value) {
+                    rolError.style.display = 'block';
+                    rol.setAttribute('aria-invalid', 'true');
+                    valid = false;
+                } else {
+                    rolError.style.display = 'none';
+                    rol.removeAttribute('aria-invalid');
+                }
+                if (!valid) {
+                    event.preventDefault();
+                }
+            });
+            </script>
+        </main>
+    </div>
+</body>
+</html>

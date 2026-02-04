@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sistema Glamping</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+        <!-- Header -->
+        <div class="header">
+                <a href="/perfil" class="header-link">Mi Perfil</a>
+                <a href="/logout" class="header-link">Cerrar Sesión</a>
+        </div>
+
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="/dashboard" class="active">Dashboard</a></li>
+                <li><a href="/roles">Roles</a></li>
+                <li><a href="/usuarios">Usuarios</a></li>
+                <li><a href="/habitaciones">Habitaciones</a></li>
+                <li><a href="/servicio">Servicios</a></li>
+                <li><a href="/paquete">Paquetes</a></li>
+                <li><a href="/cliente">Clientes</a></li>
+                <li><a href="/reservas">Reservas</a></li>
+                <li><a href="/hospedaje">Hospedaje</a></li>
+            </ul>
+        </aside>
+
+        <!-- Contenido principal -->
+        <main class="content">
+            <div class="content-header">
+                <h1 class="page-title">Dashboard</h1>
+                <select class="date-selector">
+                    <option>2023, Abril</option>
+                    <option>2023, Mayo</option>
+                    <option>2023, Junio</option>
+                </select>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Gráfico de Millones -->
+                <div class="chart-container">
+                    <h3 class="chart-title">Servicios de Hospedaje 2023</h3>
+                    <canvas id="chartMillones"></canvas>
+
+                    <!-- Accesibilidad: descripción para el gráfico -->
+                    <div class="sr-only" aria-live="polite">Gráfico de barras de servicios de hospedaje por mes en 2023.</div>
+                    <canvas id="chartMillones" aria-label="Gráfico de barras de servicios de hospedaje por mes en 2023" role="img"></canvas>
+                </div>
+
+                <!-- Gráfico de Línea -->
+                <div class="chart-container">
+                    <h3 class="chart-title">Ejecución de Paquetes de Servicios de Hospedaje Anual</h3>
+                    <canvas id="chartLinea"></canvas>
+
+                    <div class="sr-only" aria-live="polite">Gráfico de línea de ejecución de paquetes de servicios de hospedaje anual.</div>
+                    <canvas id="chartLinea" aria-label="Gráfico de línea de ejecución de paquetes de servicios de hospedaje anual" role="img"></canvas>
+                </div>
+
+                <!-- Gráfico Circular -->
+                <div class="chart-container">
+                    <h3 class="chart-title">Paquetes de Servicios de Hospedaje Abril 2023</h3>
+                    <canvas id="chartPie"></canvas>
+
+                    <div class="sr-only" aria-live="polite">Gráfico circular de paquetes de servicios de hospedaje en abril 2023.</div>
+                    <canvas id="chartPie" aria-label="Gráfico circular de paquetes de servicios de hospedaje en abril 2023" role="img"></canvas>
+                </div>
+
+                <!-- Gráfico de Barras Comparativo -->
+                <div class="chart-container">
+                    <h3 class="chart-title">Comportamiento de Reservas Vs. Ejecución Abril 2023</h3>
+                    <canvas id="chartBarras"></canvas>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Gráfico de Millones (Barras)
+        const ctxMillones = document.getElementById('chartMillones').getContext('2d');
+        new Chart(ctxMillones, {
+            type: 'bar',
+            data: {
+                labels: ['Enero', 'Febrero', 'Marzo'],
+                datasets: [{
+                    label: 'Recibido',
+                    data: [150, 125, 175],
+                    backgroundColor: '#4a90e2'
+                }, {
+                    label: 'Hospedado',
+                    data: [100, 125, 100],
+                    backgroundColor: '#e74c3c'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true
+            }
+        });
+
+        // Gráfico de Línea
+        const ctxLinea = document.getElementById('chartLinea').getContext('2d');
+        new Chart(ctxLinea, {
+            type: 'line',
+            data: {
+                labels: ['Enero', 'Febrero', 'Marzo', 'Abril'],
+                datasets: [{
+                    label: 'Nro de Hospedajes',
+                    data: [12, 19, 15, 17],
+                    borderColor: '#4a90e2',
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true
+            }
+        });
+
+        // Gráfico Circular
+        const ctxPie = document.getElementById('chartPie').getContext('2d');
+        new Chart(ctxPie, {
+            type: 'pie',
+            data: {
+                labels: ['Básico', 'Premium', 'Día Feliz', 'V.I.P', 'Amor'],
+                datasets: [{
+                    data: [35, 20, 15, 22, 8],
+                    backgroundColor: ['#4a90e2', '#e67e22', '#f1c40f', '#95a5a6', '#e74c3c']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true
+            }
+        });
+
+        // Gráfico de Barras Comparativo
+        const ctxBarras = document.getElementById('chartBarras').getContext('2d');
+        new Chart(ctxBarras, {
+            type: 'bar',
+            data: {
+                labels: ['Semana 1', 'Semana 2', 'Semana 3', 'Semana 4'],
+                datasets: [{
+                    label: 'Reservas',
+                    data: [20, 13, 22, 15],
+                    backgroundColor: '#4a90e2'
+                }, {
+                    label: 'Ejecución',
+                    data: [18, 12, 20, 14],
+                    backgroundColor: '#e67e22'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true
+            }
+        });
+    </script>
+</body>
+</html>

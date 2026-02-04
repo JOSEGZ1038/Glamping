@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sistema Glamping</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body>
+    <div class="auth-container">
+        <!-- Mensajes flash -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-messages">
+              {% for category, message in messages %}
+                <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+        <form class="auth-form" id="loginForm" method="POST" action="/login" novalidate>
+            <div class="form-group">
+                <label for="correo">Correo</label>
+                <input type="email" id="correo" name="correo" required aria-required="true" autofocus>
+                <div class="invalid-feedback" id="correoError" style="display:none;color:#d9534f;">Ingrese un correo válido.</div>
+            </div>
+            <div class="form-group">
+                <label for="contrasena">Contraseña</label>
+                <input type="password" id="contrasena" name="contrasena" required aria-required="true">
+                <div class="invalid-feedback" id="contrasenaError" style="display:none;color:#d9534f;">Ingrese su contraseña.</div>
+            </div>
+            <div class="button-group">
+                <button type="submit" class="btn btn-primary">Ingresar</button>
+            </div>
+            <div class="links-container">
+                <a href="/recuperar_contrasena" class="link">Olvidó su Contraseña ?</a>
+                <a href="/registrarse" class="link">No tienes cuenta? Regístrate</a>
+                <a href="/" class="link">Volver a la Página Principal</a>
+            </div>
+        </form>
+    </div>
+    <script>
+    document.getElementById('loginForm').addEventListener('submit', function(event) {
+        let valid = true;
+        const correo = document.getElementById('correo');
+        const correoError = document.getElementById('correoError');
+        if (!correo.value.trim() || !correo.value.match(/^\S+@\S+\.\S+$/)) {
+            correoError.style.display = 'block';
+            correo.setAttribute('aria-invalid', 'true');
+            valid = false;
+        } else {
+            correoError.style.display = 'none';
+            correo.removeAttribute('aria-invalid');
+        }
+        const contrasena = document.getElementById('contrasena');
+        const contrasenaError = document.getElementById('contrasenaError');
+        if (!contrasena.value) {
+            contrasenaError.style.display = 'block';
+            contrasena.setAttribute('aria-invalid', 'true');
+            valid = false;
+        } else {
+            contrasenaError.style.display = 'none';
+            contrasena.removeAttribute('aria-invalid');
+        }
+        if (!valid) {
+            event.preventDefault();
+        }
+    });
+    </script>
+</body>
+</html>

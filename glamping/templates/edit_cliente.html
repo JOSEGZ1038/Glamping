@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if datas %}Editar{% else %}Crear{% endif %} Cliente - Sistema Glamping</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <a href="/perfil" class="header-link">Mi Perfil</a>
+        <a href="/logout" class="header-link">Cerrar Sesión</a>
+    </div>
+
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="/dashboard">Dashboard</a></li>
+                <li><a href="/roles">Roles</a></li>
+                <li><a href="/usuarios">Usuarios</a></li>
+                <li><a href="/habitaciones">Habitaciones</a></li>
+                <li><a href="/servicio">Servicios</a></li>
+                <li><a href="/paquete">Paquetes</a></li>
+                <li><a href="/cliente" class="active">Clientes</a></li>
+                <li><a href="/reservas">Reservas</a></li>
+                <li><a href="/hospedaje">Hospedaje</a></li>
+            </ul>
+        </aside>
+
+        <!-- Contenido principal -->
+        <main class="content">
+            <div class="form-container">
+                <h1 class="form-title">{% if datas %}Editar{% else %}Crear{% endif %} Cliente</h1>
+
+                <!-- Flash messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                  {% if messages %}
+                    <div class="flash-messages">
+                      {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                {% endwith %}
+
+                <form id="clienteForm" action="{% if datas %}/update_cliente/{{datas.0}}{% else %}/add_cliente{% endif %}" method="post" novalidate>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="idpersona">ID Persona</label>
+                            <input type="number" id="idpersona" name="idpersona" value="{% if datas %}{{datas.1}}{% endif %}" placeholder="Ingrese ID de la persona" required aria-required="true" autofocus>
+                            <div class="invalid-feedback" id="idpersonaError" style="display:none;color:#d9534f;">Por favor ingrese un ID válido.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="estado">Estado</label>
+                            <select id="estado" name="estado" required aria-required="true">
+                                <option value="Activo" {% if datas and datas.2 == 'Activo' %}selected{% endif %}>Activo</option>
+                                <option value="Inactivo" {% if datas and datas.2 == 'Inactivo' %}selected{% endif %}>Inactivo</option>
+                            </select>
+                            <div class="invalid-feedback" id="estadoError" style="display:none;color:#d9534f;">Seleccione un estado.</div>
+                        </div>
+                    </div>
+
+                    <div class="form-buttons">
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                        <a href="/cliente" class="btn btn-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+            <script>
+            document.getElementById('clienteForm').addEventListener('submit', function(event) {
+                let valid = true;
+                // Validación ID Persona
+                const idpersona = document.getElementById('idpersona');
+                const idpersonaError = document.getElementById('idpersonaError');
+                if (!idpersona.value || isNaN(idpersona.value) || parseInt(idpersona.value) <= 0) {
+                    idpersonaError.style.display = 'block';
+                    idpersona.setAttribute('aria-invalid', 'true');
+                    valid = false;
+                } else {
+                    idpersonaError.style.display = 'none';
+                    idpersona.removeAttribute('aria-invalid');
+                }
+                // Validación Estado
+                const estado = document.getElementById('estado');
+                const estadoError = document.getElementById('estadoError');
+                if (!estado.value) {
+                    estadoError.style.display = 'block';
+                    estado.setAttribute('aria-invalid', 'true');
+                    valid = false;
+                } else {
+                    estadoError.style.display = 'none';
+                    estado.removeAttribute('aria-invalid');
+                }
+                if (!valid) {
+                    event.preventDefault();
+                }
+            });
+            </script>
+        </main>
+    </div>
+</body>
+</html>
